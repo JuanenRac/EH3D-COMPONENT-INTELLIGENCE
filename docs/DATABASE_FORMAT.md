@@ -48,7 +48,8 @@ This is a stable form of this project, not the canonicalisation scheme of RFC 87
 ## Writing is safe
 
 * The file is written whole to a temporary file in the same folder, flushed to the disk and then put in place; a failure never leaves a half-written database, and the temporary file is removed.
-* An existing file is **never** replaced without `--overwrite`; without it the command stops with `EH3D-CINT-112` and the file is untouched.
+* `--merge` adds an import to an existing file: new parts, and new values and references on draft records. A verified record is never changed, a record of another licence takes nothing and nothing is removed.
+* An existing file is **never** replaced without `--overwrite` or `--merge`; without it the command stops with `EH3D-CINT-112` and the file is untouched.
 * A folder that does not exist is not created (`EH3D-CINT-113`).
 
 ## Reading

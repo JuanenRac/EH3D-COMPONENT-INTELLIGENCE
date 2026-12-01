@@ -8,6 +8,7 @@ use crate::database::{Database, Finding, Status};
 use crate::error::CintError;
 use crate::import::{import_csv, Imported};
 use crate::issue::{ImportCode, Issue};
+use crate::merge::merge;
 use crate::store::write_atomic;
 use std::fs;
 use std::io::Write;
@@ -22,9 +23,10 @@ eh3d-component-intelligence [--config FILE] <command>
   export <database.json>                   print the database for redistribution; refused while a record has no licence
   list <database.json>                     one line per component: manufacturer, part number, status, references
   check-csv <parts.csv>                    read a CSV list of parts and report every problem; writes nothing
-  import <parts.csv> <database.json> [--overwrite]
+  import <parts.csv> <database.json> [--overwrite | --merge]
                                            make a database file from a CSV list of parts; an existing file is
-                                           replaced only with --overwrite
+                                           replaced only with --overwrite. With --merge the file must exist and the import only adds to it: new parts,
+                                           and new values and references on draft records; a verified record is never changed
 
 Exit codes: 0 nothing found, 1 findings or a refused export, 2 unusable input (a CSV problem prints its EH3D-CINT code and line).
 ";
@@ -219,6 +221,47 @@ fn dispatch(
             }
             None => Ok(2),
         },
+        ["import", _, _, "--merge"] => {
+            let existing = load(&args[2])?;
+            let Some(imported) = read_csv(&args[1], &config, err).map_err(Some)? else {
+                return Ok(2);
+            };
+            if imported.rows == 0 {
+                let _ = writeln!(err, "# the CSV has no data rows, nothing was written");
+                return Ok(2);
+            }
+            let (database, report) = merge(&existing, &imported.database, &config).map_err(Some)?;
+            let text = database.to_canonical_json().map_err(Some)?;
+            // what is written must be readable again under the same limits
+            Database::from_json(&text, &config).map_err(Some)?;
+            if database != existing {
+                if let Err(issue) = write_atomic(Path::new(&args[2]), &text, true) {
+                    let _ = writeln!(err, "{issue}");
+                    return Ok(2);
+                }
+            }
+            for (what, parts) in [
+                ("added", &report.added),
+                ("updated", &report.updated),
+                ("kept as verified", &report.verified_kept),
+                ("kept because of its licence", &report.licence_kept),
+                ("reference on more than one part", &report.shared_references),
+            ] {
+                for part in parts {
+                    let _ = writeln!(out, "{}", one_line(&format!("{what}: {part}")));
+                }
+            }
+            let _ = writeln!(
+                out,
+                "# {} added, {} updated, {} left as they were, {} components in {}",
+                report.added.len(),
+                report.updated.len(),
+                report.verified_kept.len() + report.licence_kept.len(),
+                database.components.len(),
+                args[2]
+            );
+            Ok(0)
+        }
         ["import", _, _] | ["import", _, _, "--overwrite"] => {
             let overwrite = args.len() == 4;
             let Some(imported) = read_csv(&args[1], &config, err).map_err(Some)? else {
@@ -248,6 +291,46 @@ fn dispatch(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn merge_adds_to_a_database_and_leaves_a_verified_record_alone() {
+        let folder = std::env::temp_dir().join(format!("eh3d-cint-merge-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let (base, new, db) = (
+            folder.join("base.csv"),
+            folder.join("new.csv"),
+            folder.join("db.json"),
+        );
+        let head = "reference,value,package,manufacturer,mpn,datasheet\n";
+        std::fs::write(&base, format!("{head}R1,10k,0603,Acme,A1,\n")).unwrap();
+        std::fs::write(
+            &new,
+            format!("{head}R2,12k,0603,Acme,A1,\nC1,1u,0402,Other,C3,\n"),
+        )
+        .unwrap();
+        let (base, new, db) = (
+            base.to_str().unwrap(),
+            new.to_str().unwrap(),
+            db.to_str().unwrap(),
+        );
+        // there is nothing to merge into yet
+        assert_eq!(call(&["import", new, db, "--merge"]).0, 2);
+        assert_eq!(call(&["import", base, db]).0, 0);
+        let verified = std::fs::read_to_string(db)
+            .unwrap()
+            .replace("\"draft\"", "\"verified\"");
+        std::fs::write(db, &verified).unwrap();
+        let (code, out, err) = call(&["import", new, db, "--merge"]);
+        assert_eq!(code, 0, "{err}");
+        assert!(out.contains("kept as verified: Acme A1"), "{out}");
+        assert!(out.contains("added: Other C3"), "{out}");
+        let merged = std::fs::read_to_string(db).unwrap();
+        assert!(
+            !merged.contains("12k") && merged.contains("Other"),
+            "{merged}"
+        );
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
     use super::*;
 
     fn call(list: &[&str]) -> (i32, String, String) {

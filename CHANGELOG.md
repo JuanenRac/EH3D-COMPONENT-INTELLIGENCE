@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **An import can be merged into a database that exists:** `import PARTS.csv DATABASE.json --merge` only adds. It adds the parts the database does not have and, on draft records, the values and references they did not have (a different value stays beside the old one and `check` shows the conflict). A verified record is never changed, a record whose licence is not the one of the import takes nothing, nothing is removed, and the command says what it left out and which references are now on more than one part.
+- **4 more tests** of the Rust code, for the above.
+
 ## [0.0.6] - Unknown keys and empty verified records are refused and output stays on one line
 
 - **A key the database does not know is refused:** it was read and dropped in silence, so a mistyped `pending` let a record pass as verified and the export lost what was written. The message names the key, at every level of the file.

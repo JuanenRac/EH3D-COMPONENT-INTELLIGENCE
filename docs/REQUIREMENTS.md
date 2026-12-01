@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with the parts list of a real project or a real data sheet.
 
-The register has 35 requirements: 27 implemented, 6 prototype, 2 planned and 0 validated. By progress: 27 done, 6 partial, 1 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 35 requirements: 28 implemented, 6 prototype, 1 planned and 0 validated. By progress: 28 done, 6 partial, 0 pending and 1 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -68,4 +68,4 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | CINT-032 | A damaged byte never panics and always gives the same answer. | implemented | done | simulator | `src/simulation::a_damaged_byte_never_panics_and_always_gives_the_same_answer` | - |
 | CINT-033 | Asking for the list again recovers from a damaged file. | implemented | done | simulator | `src/simulation::asking_for_the_list_again_recovers_from_a_damaged_file` | - |
 | CINT-034 | Link a record to the symbols and the footprints of the design tool. | planned | blocked | none | `planned:footprints::a_record_points_to_a_symbol_and_a_footprint_of_the_design_tool` | Waits for the design tool to publish the model of a symbol and a footprint. |
-| CINT-035 | Merge an import into a database that already exists without overwriting verified data. | planned | pending | none | `planned:merge::an_import_merged_into_a_database_never_overwrites_a_verified_record` | Not written: the rule for what wins has not been decided. |
+| CINT-035 | Merge an import into a database that already exists without overwriting verified data. | implemented | done | host-test | `src/merge::an_import_merged_into_a_database_never_overwrites_a_verified_record` | It only adds: no rule replaces a value; a verified record that differs is only told. |
