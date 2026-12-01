@@ -6,7 +6,7 @@ EH3D-COMPONENT-INTELLIGENCE is early code on a computer: a Rust library and a co
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 35 requirements: 27 implemented, 6 prototype, 2 planned and 0 validated. By progress: 27 done, 6 partial, 1 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 35 requirements: 28 implemented, 6 prototype, 1 planned and 0 validated. By progress: 28 done, 6 partial, 0 pending and 1 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 

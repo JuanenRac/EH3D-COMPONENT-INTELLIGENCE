@@ -26,7 +26,7 @@ The technical database of the electronic components of a design, with the metada
 ## Where it sits
 
 * **It reads:** a database file (JSON), a CSV list of parts and a settings file (the size limits, the CSV separator, the licence of imported data and the export rule).
-* **It writes:** the database that an import makes, through a temporary file and only into a new path unless `--overwrite` is given; it never writes to a database it only reads.
+* **It writes:** the database that an import makes, through a temporary file and only into a new path unless `--overwrite` is given, or `--merge`, which only adds to it; it never writes to a database it only reads.
 * **It is read by:** nothing reads it yet: the design tool will read the database for symbols and footprints once the link is decided.
 * **It depends on:** nothing of the suite at build time; the container and the diagnostics come from EH3D-COMMON.
 
