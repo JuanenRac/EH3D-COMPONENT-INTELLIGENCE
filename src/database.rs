@@ -181,6 +181,8 @@ pub struct Database {
 impl Database {
     /// Read a database from JSON, within the bounds of the configuration.
     pub fn from_json(text: &str, config: &Config) -> Result<Database, CintError> {
+        // an editor may save the file with a byte order mark, which is not part of the JSON
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         if text.len() as u64 > config.max_database_bytes {
             return Err(CintError::TooLarge {
                 what: "database bytes",
@@ -629,6 +631,25 @@ mod tests {
                 "{text}"
             );
         }
+    }
+
+    #[test]
+    fn a_database_saved_with_a_byte_order_mark_is_read_and_a_second_mark_is_not() {
+        let config = Config::default();
+        let text = Database::default().to_canonical_json().unwrap();
+        let with_mark = format!("\u{feff}{text}");
+        assert_eq!(
+            Database::from_json(&with_mark, &config).unwrap(),
+            Database::default()
+        );
+        assert!(matches!(
+            Database::from_json(&format!("\u{feff}{with_mark}"), &config),
+            Err(CintError::BadJson(_))
+        ));
+        assert!(matches!(
+            Database::from_json("\u{feff}", &config),
+            Err(CintError::BadJson(_))
+        ));
     }
 
     #[test]

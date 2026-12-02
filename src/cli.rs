@@ -11,7 +11,7 @@ use crate::issue::{ImportCode, Issue};
 use crate::merge::merge;
 use crate::store::write_atomic;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::Path;
 
 const USAGE: &str = "\
@@ -31,15 +31,42 @@ eh3d-component-intelligence [--config FILE] <command>
 Exit codes: 0 nothing found, 1 findings or a refused export, 2 unusable input (a CSV problem prints its EH3D-CINT code and line).
 ";
 
-fn read_text(path: &Path, limit: u64) -> Result<String, CintError> {
+/// The bytes of a regular file of at most `limit` bytes. A device or a pipe reports no bytes and has no end, so the size limit would not hold for it:
+/// only a regular file is read, and a file that grows while it is read is stopped at the limit.
+fn read_bounded(path: &Path, limit: u64) -> Result<Vec<u8>, CintError> {
     let io = |source| CintError::Io {
         path: path.to_path_buf(),
         source,
     };
-    if fs::metadata(path).map_err(io)?.len() > limit {
+    let meta = fs::metadata(path).map_err(io)?;
+    if !meta.is_file() {
+        return Err(io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "it is not a regular file",
+        )));
+    }
+    if meta.len() > limit {
         return Err(CintError::TooLarge { what: "input file" });
     }
-    fs::read_to_string(path).map_err(io)
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .and_then(|file| file.take(limit.saturating_add(1)).read_to_end(&mut bytes))
+        .map_err(io)?;
+    if bytes.len() as u64 > limit {
+        return Err(CintError::TooLarge { what: "input file" });
+    }
+    Ok(bytes)
+}
+
+fn read_text(path: &Path, limit: u64) -> Result<String, CintError> {
+    let bytes = read_bounded(path, limit)?;
+    String::from_utf8(bytes).map_err(|_| CintError::Io {
+        path: path.to_path_buf(),
+        source: std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "stream did not contain valid UTF-8",
+        ),
+    })
 }
 
 fn print_findings(findings: &[Finding], out: &mut dyn Write) {
@@ -102,20 +129,19 @@ fn read_csv(
     err: &mut dyn Write,
 ) -> Result<Option<Imported>, CintError> {
     let path = Path::new(path);
-    let io = |source| CintError::Io {
-        path: path.to_path_buf(),
-        source,
+    let bytes = match read_bounded(path, config.csv_max_bytes as u64) {
+        Ok(bytes) => bytes,
+        Err(CintError::TooLarge { .. }) => {
+            let issue = Issue::new(
+                ImportCode::TooLarge,
+                0,
+                format!("the file is larger than {} bytes", config.csv_max_bytes),
+            );
+            print_issues(&[issue], err);
+            return Ok(None);
+        }
+        Err(other) => return Err(other),
     };
-    if fs::metadata(path).map_err(io)?.len() > config.csv_max_bytes as u64 {
-        let issue = Issue::new(
-            ImportCode::TooLarge,
-            0,
-            format!("the file is larger than {} bytes", config.csv_max_bytes),
-        );
-        print_issues(&[issue], err);
-        return Ok(None);
-    }
-    let bytes = fs::read(path).map_err(io)?;
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -401,6 +427,66 @@ mod tests {
         ]);
         assert_eq!(code, 0);
         assert!(text.contains("\"components\""));
+    }
+
+    #[test]
+    fn files_saved_with_a_byte_order_mark_are_read_and_a_device_name_is_not_written() {
+        let work = tempfile::tempdir().unwrap();
+        let (db, cfg) = (work.path().join("db.json"), work.path().join("c.cfg"));
+        fs::write(&db, format!("\u{feff}{BAD}")).unwrap();
+        fs::write(&cfg, "\u{feff}require_licence_for_export = off\n").unwrap();
+        let (db, cfg) = (db.to_str().unwrap(), cfg.to_str().unwrap());
+        assert_eq!(call(&["check", db]).0, 1);
+        assert_eq!(call(&["--config", cfg, "export", db]).0, 0);
+        let csv = work.path().join("p.csv");
+        fs::write(
+            &csv,
+            "reference,value,package,manufacturer,mpn,datasheet\nR1,1k,0603,Acme,A1,\n",
+        )
+        .unwrap();
+        let device = work.path().join("nul.json");
+        let (code, _, err) = call(&["import", csv.to_str().unwrap(), device.to_str().unwrap()]);
+        assert_eq!(code, 2);
+        assert!(err.contains("reserved"), "{err}");
+        assert!(!device.exists());
+    }
+
+    #[test]
+    fn only_a_regular_file_is_read_so_the_limit_cannot_be_walked_around() {
+        let work = tempfile::tempdir().unwrap();
+        let folder = work.path().to_str().unwrap().to_string();
+        let commands: [&[&str]; 3] = [
+            &["check", &folder],
+            &["check-csv", &folder],
+            &["import", &folder, "x.json"],
+        ];
+        for command in commands {
+            let (code, _, err) = call(command);
+            assert_eq!(code, 2, "{command:?}");
+            assert!(err.contains("not a regular file"), "{err}");
+        }
+        // a device reports no bytes and never ends: it is refused before it is opened
+        #[cfg(unix)]
+        {
+            for command in [["check", "/dev/zero"], ["check-csv", "/dev/zero"]] {
+                let (code, _, err) = call(&command);
+                assert_eq!(code, 2, "{command:?}");
+                assert!(err.contains("not a regular file"), "{err}");
+            }
+        }
+        // a CSV over the limit is still an issue with its code, not an error of the reading
+        let csv = work.path().join("big.csv");
+        fs::write(&csv, "reference,value\n1,2\n").unwrap();
+        let cfg = work.path().join("small.cfg");
+        fs::write(&cfg, "csv_max_bytes = 4\n").unwrap();
+        let (code, _, err) = call(&[
+            "--config",
+            cfg.to_str().unwrap(),
+            "check-csv",
+            csv.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 2);
+        assert!(err.contains("larger than 4 bytes"), "{err}");
     }
 
     fn example(name: &str) -> String {

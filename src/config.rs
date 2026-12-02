@@ -134,6 +134,8 @@ import_licence = {}
 
     /// Parse a settings file (`key = value` lines, `#` comments).
     pub fn parse(text: &str) -> Result<Config, CintError> {
+        // an editor may save the file with a byte order mark; it is not part of the first key
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         let mut config = Config::default();
         for (index, raw) in text.lines().enumerate() {
             let line = index + 1;
@@ -239,6 +241,44 @@ mod tests {
             Config::parse("inferred_blocks_verified = maybe\n"),
             Err(CintError::ConfigBadValue { line: 1, .. })
         ));
+    }
+
+    #[test]
+    fn a_byte_order_mark_at_the_start_of_the_settings_is_ignored() {
+        let c = Config::parse("\u{feff}max_components = 5\nmax_observations = 3\n").unwrap();
+        assert_eq!((c.max_components, c.max_observations), (5, 3));
+        assert_eq!(Config::parse("\u{feff}").unwrap(), Config::default());
+        // only the first one: a mark further down is still a bad key
+        assert!(matches!(
+            Config::parse("max_components = 5\n\u{feff}max_observations = 3\n"),
+            Err(CintError::ConfigUnknownKey { line: 2, .. })
+        ));
+    }
+
+    #[test]
+    fn a_database_limit_that_is_not_a_whole_number_is_refused() {
+        for bad in [
+            "max_database_bytes = -1\n",
+            "max_database_bytes = +-1\n",
+            "max_database_bytes = 1.5\n",
+            "max_database_bytes = NaN\n",
+            "max_database_bytes = inf\n",
+            "max_database_bytes = 99999999999999999999999\n",
+        ] {
+            assert!(
+                matches!(
+                    Config::parse(bad),
+                    Err(CintError::ConfigBadValue { line: 1, .. })
+                ),
+                "{bad}"
+            );
+        }
+        assert_eq!(
+            Config::parse("max_database_bytes = 1\n")
+                .unwrap()
+                .max_database_bytes,
+            1
+        );
     }
 
     #[test]

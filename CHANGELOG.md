@@ -6,6 +6,11 @@ All notable changes to this project are documented here.
 
 - **An import can be merged into a database that exists:** `import PARTS.csv DATABASE.json --merge` only adds. It adds the parts the database does not have and, on draft records, the values and references they did not have (a different value stays beside the old one and `check` shows the conflict). A verified record is never changed, a record whose licence is not the one of the import takes nothing, nothing is removed, and the command says what it left out and which references are now on more than one part.
 - **4 more tests** of the Rust code, for the above.
+- **A settings file or a database saved with a byte order mark is read:** an editor that adds the mark made the first settings key unknown and the whole database an error, while the CSV reader already accepted it. Only one mark at the start is skipped.
+- **A file name that is a device name of Windows is never written:** `import` to `NUL.json`, `com1.db` and the like is refused on every system, with nothing written, before it can send the data to a device.
+- **A merge compares references by letter case the same way everywhere:** a reference that differs only in the case of a letter outside ASCII (`É` and `é`) was added again on the part although the import and the report of shared references treat it as the same.
+- **Only a regular file is read, and never more than the limit:** a device or a pipe reports no bytes and has no end, so the size limits of the database and of the CSV did not apply to it. It is refused with exit code 2, and a file that grows while it is read is stopped at the limit.
+- **8 more tests** of the Rust code, for the above, including numbers in the settings that are not whole (`NaN`, `inf`, `1.5`, too large).
 
 ## [0.0.6] - Unknown keys and empty verified records are refused and output stays on one line
 
