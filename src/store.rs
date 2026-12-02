@@ -20,6 +20,26 @@ fn exists(path: &Path) -> Issue {
     )
 }
 
+/// Whether a file name is one of the device names of Windows, with or without an extension (`NUL`, `com1.json`, `Aux.txt`). Such a name
+/// would send the data to a device there, and the project files travel between systems, so it is refused everywhere.
+pub fn is_reserved_name(name: &str) -> bool {
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end_matches([' ', '\t'])
+        .to_ascii_uppercase();
+    match stem.as_str() {
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" => true,
+        _ => {
+            let bytes = stem.as_bytes();
+            bytes.len() == 4
+                && (stem.starts_with("COM") || stem.starts_with("LPT"))
+                && (b'1'..=b'9').contains(&bytes[3])
+        }
+    }
+}
+
 /// Write `text` to `path` atomically. With `overwrite` false an existing file is never touched.
 pub fn write_atomic(path: &Path, text: &str, overwrite: bool) -> Result<(), Issue> {
     let fail = |e: std::io::Error| {
@@ -29,6 +49,15 @@ pub fn write_atomic(path: &Path, text: &str, overwrite: bool) -> Result<(), Issu
             format!("cannot write {}: {e}", path.display()),
         )
     };
+    if path
+        .file_name()
+        .is_some_and(|n| is_reserved_name(&n.to_string_lossy()))
+    {
+        return Err(fail(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "the name is a reserved name of Windows",
+        )));
+    }
     if !overwrite && path.exists() {
         return Err(exists(path));
     }
@@ -119,6 +148,54 @@ mod tests {
         write_atomic(&path, "two\n", true).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "two\n");
         assert_eq!(names(work.path()), vec!["parts.json"]);
+    }
+
+    #[test]
+    fn the_device_names_of_windows_are_refused_and_similar_names_are_not() {
+        for name in [
+            "CON",
+            "con",
+            "NUL.json",
+            "nul.tar.gz",
+            "Aux.txt",
+            "prn",
+            "com1",
+            "COM9.db",
+            "lpt1.json",
+            "Lpt9",
+            "CONIN$",
+            "conout$.x",
+            "nul .json",
+        ] {
+            assert!(is_reserved_name(name), "{name}");
+        }
+        for name in [
+            "parts.json",
+            "console.json",
+            "com0.json",
+            "com10.json",
+            "lpt.json",
+            "nu.json",
+            "a.nul",
+            "xnul",
+            "com.json",
+            ".nul",
+            "",
+        ] {
+            assert!(!is_reserved_name(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_reserved_name_writes_nothing_even_when_the_replacement_is_ordered() {
+        let work = tempfile::tempdir().unwrap();
+        for overwrite in [false, true] {
+            let path = work.path().join("NUL.json");
+            let e = write_atomic(&path, "x", overwrite).unwrap_err();
+            assert_eq!(e.code, ImportCode::WriteFailed);
+            assert!(e.to_string().contains("reserved"), "{e}");
+        }
+        assert!(names(work.path()).is_empty());
     }
 
     #[test]

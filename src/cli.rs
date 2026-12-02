@@ -403,6 +403,28 @@ mod tests {
         assert!(text.contains("\"components\""));
     }
 
+    #[test]
+    fn files_saved_with_a_byte_order_mark_are_read_and_a_device_name_is_not_written() {
+        let work = tempfile::tempdir().unwrap();
+        let (db, cfg) = (work.path().join("db.json"), work.path().join("c.cfg"));
+        fs::write(&db, format!("\u{feff}{BAD}")).unwrap();
+        fs::write(&cfg, "\u{feff}require_licence_for_export = off\n").unwrap();
+        let (db, cfg) = (db.to_str().unwrap(), cfg.to_str().unwrap());
+        assert_eq!(call(&["check", db]).0, 1);
+        assert_eq!(call(&["--config", cfg, "export", db]).0, 0);
+        let csv = work.path().join("p.csv");
+        fs::write(
+            &csv,
+            "reference,value,package,manufacturer,mpn,datasheet\nR1,1k,0603,Acme,A1,\n",
+        )
+        .unwrap();
+        let device = work.path().join("nul.json");
+        let (code, _, err) = call(&["import", csv.to_str().unwrap(), device.to_str().unwrap()]);
+        assert_eq!(code, 2);
+        assert!(err.contains("reserved"), "{err}");
+        assert!(!device.exists());
+    }
+
     fn example(name: &str) -> String {
         format!("{}/examples/{name}", env!("CARGO_MANIFEST_DIR"))
     }

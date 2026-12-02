@@ -35,10 +35,11 @@ fn licence(c: &Component) -> String {
 fn with_additions(old: &Component, new: &Component) -> Component {
     let mut out = old.clone();
     for reference in &new.references {
+        // the same letter case rule as the import and as the report of shared references, for every script
         if !out
             .references
             .iter()
-            .any(|r| r.eq_ignore_ascii_case(reference))
+            .any(|r| r.to_lowercase() == reference.to_lowercase())
         {
             out.references.push(reference.clone());
         }
@@ -172,6 +173,16 @@ mod tests {
         assert_eq!(merged.components[0], base.components[0]);
         assert_eq!(report.licence_kept, vec!["Acme A1".to_string()]);
         assert_eq!(report.shared_references, vec!["R1".to_string()]);
+    }
+
+    #[test]
+    fn a_reference_that_differs_only_in_letter_case_is_not_added_twice_in_any_script() {
+        let config = Config::default();
+        let base = database("\u{c9}1,10k,0603,Acme,A1,\nr1,10k,0603,Acme,A1,\n", &config);
+        let new = database("\u{e9}1,10k,0603,Acme,A1,\nR1,10k,0603,Acme,A1,\n", &config);
+        let (merged, report) = merge(&base, &new, &config).unwrap();
+        assert_eq!(merged, base);
+        assert!(report.updated.is_empty() && report.shared_references.is_empty());
     }
 
     #[test]
