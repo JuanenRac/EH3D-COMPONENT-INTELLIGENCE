@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.7] - Files with a byte order mark, devices and reserved names are handled safely
+
 - **An import can be merged into a database that exists:** `import PARTS.csv DATABASE.json --merge` only adds. It adds the parts the database does not have and, on draft records, the values and references they did not have (a different value stays beside the old one and `check` shows the conflict). A verified record is never changed, a record whose licence is not the one of the import takes nothing, nothing is removed, and the command says what it left out and which references are now on more than one part.
 - **4 more tests** of the Rust code, for the above.
 - **A settings file or a database saved with a byte order mark is read:** an editor that adds the mark made the first settings key unknown and the whole database an error, while the CSV reader already accepted it. Only one mark at the start is skipped.
