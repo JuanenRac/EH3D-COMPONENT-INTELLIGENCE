@@ -21,23 +21,15 @@ fn exists(path: &Path) -> Issue {
 }
 
 /// Whether a file name is one of the device names of Windows, with or without an extension (`NUL`, `com1.json`, `Aux.txt`). Such a name
-/// would send the data to a device there, and the project files travel between systems, so it is refused everywhere.
+/// would send the data to a device there, and the project files travel between systems, so it is refused everywhere. The rule is
+/// the one of the suite (`eh3d-safepath`); a tab before the extension is read like a space, as it always was here.
 pub fn is_reserved_name(name: &str) -> bool {
     let stem = name
         .split('.')
         .next()
         .unwrap_or("")
-        .trim_end_matches([' ', '\t'])
-        .to_ascii_uppercase();
-    match stem.as_str() {
-        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$" => true,
-        _ => {
-            let bytes = stem.as_bytes();
-            bytes.len() == 4
-                && (stem.starts_with("COM") || stem.starts_with("LPT"))
-                && (b'1'..=b'9').contains(&bytes[3])
-        }
-    }
+        .trim_end_matches([' ', '\t']);
+    eh3d_safepath::is_reserved_name(stem)
 }
 
 /// Write `text` to `path` atomically. With `overwrite` false an existing file is never touched.

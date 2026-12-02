@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The rule for a reserved name is the one of the suite:** the check of a file name that Windows reads as a device is `eh3d-safepath` from EH3D-COMMON (built next to this repository like the other siblings) instead of a copy of its own. Every name that was refused is still refused (a tab before the extension too), and the superscript digits of `COM` and `LPT` are refused now. 2 more tests of the Rust code compare the shared rule with the old one.
+
 ## [0.0.7] - Files with a byte order mark, devices and reserved names are handled safely
 
 - **An import can be merged into a database that exists:** `import PARTS.csv DATABASE.json --merge` only adds. It adds the parts the database does not have and, on draft records, the values and references they did not have (a different value stays beside the old one and `check` shows the conflict). A verified record is never changed, a record whose licence is not the one of the import takes nothing, nothing is removed, and the command says what it left out and which references are now on more than one part.
