@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A result that cannot be written ends with the exit code 2:** an error writing the result (a full disk, a closed pipe) was ignored and the program ended with 0 and a JSON cut short; every write and the flush at the end are now checked.
+- **3 more tests** of the Rust code, for the above.
+
 - **The rule for a reserved name is the one of the suite:** the check of a file name that Windows reads as a device is `eh3d-safepath` from EH3D-COMMON (built next to this repository like the other siblings) instead of a copy of its own. Every name that was refused is still refused (a tab before the extension too), and the superscript digits of `COM` and `LPT` are refused now. 2 more tests of the Rust code compare the shared rule with the old one.
 
 ## [0.0.7] - Files with a byte order mark, devices and reserved names are handled safely
