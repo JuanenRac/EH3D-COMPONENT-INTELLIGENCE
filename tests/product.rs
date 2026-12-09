@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-COMPONENT-INTELLIGENCE - tests/product.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 //! Tests of the behaviour of the library and of the command line: the limits tested at the exact edge, damaged and empty input, the stable
 //! codes and the stable shape of the output, and properties that must hold for every input (round trip, idempotence, stable order).
 

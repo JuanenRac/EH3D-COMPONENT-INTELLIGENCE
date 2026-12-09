@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-COMPONENT-INTELLIGENCE - src/csv.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The reader of the CSV files: strict, bounded and free of any other module of the crate (see `docs/CSV_FORMAT.md`).
 //!

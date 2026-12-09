@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-COMPONENT-INTELLIGENCE - src/issue.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The refusals of the import and of the writing of a database: each one has a stable code `EH3D-CINT-NNN` that is never reused.
 

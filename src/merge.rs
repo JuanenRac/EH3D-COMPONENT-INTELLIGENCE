@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-COMPONENT-INTELLIGENCE - src/merge.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The merge of an import into a database that already exists. It only adds: a part the database does not have, and on a record that is still a draft
 //! the values and the references it did not have. A record a person verified is not changed, no value is replaced and nothing is removed. A record
