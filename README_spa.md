@@ -46,14 +46,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 3 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 225 pruebas del código Rust y las 3 de la base las ejecuta el CI. Usan solo datos hechos por las propias pruebas y los archivos pequeños de `examples/`. Incluyen una simulación con semilla fija de los programas que exportan una lista de piezas, con fallos inyectados y recuperación. |
+| Pruebas | 🟡 | Las 245 pruebas del código Rust y las 3 de la base las ejecuta el CI. Usan solo datos hechos por las propias pruebas y los archivos pequeños de `examples/`. Incluyen una simulación con semilla fija de los programas que exportan una lista de piezas, con fallos inyectados y recuperación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el registro con identidad exacta, la procedencia de cada observación, los conflictos, el estado de confianza, el origen y la licencia, y la importación de una lista de piezas en CSV a un archivo JSON. Sin escribir: otros importadores, el enlace con símbolos y huellas y las hojas de datos. |
 | Requisitos | 🟠 | Los 6 requisitos están en prototipo: hay código y pruebas, solo con datos hechos por las pruebas; ninguno está validado. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una base de datos JSON de componentes, la comprueban (`check`), muestran un componente con todas sus observaciones (`show`), listan los componentes (`list`) y solo la exportan si cada registro anota la licencia de sus datos (`export`); también leen una lista de piezas en CSV a un archivo de base nuevo (`import`, con `check-csv` para comprobar solo el archivo) y nunca sustituyen un archivo existente sin una orden explícita. **Previsto:** otros importadores, el enlace con los símbolos y huellas de la herramienta de diseño y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen una base de datos JSON de componentes, la comprueban (`check`), muestran un componente con todas sus observaciones (`show`), listan los componentes (`list`) y solo la exportan si cada registro anota la licencia de sus datos (`export`); también leen una lista de piezas en CSV a un archivo de base nuevo (`import`, con `check-csv` para comprobar solo el archivo) y nunca sustituyen un archivo existente sin una orden explícita. Un ajuste (`compare_values_numerically`, apagado por defecto) permite que dos fuentes que escribieron el mismo valor de dos formas (`3.3 V`, `3,3 V`, `3300 mV`) no cuenten como conflicto. **Previsto:** otros importadores, el enlace con los símbolos y huellas de la herramienta de diseño y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 

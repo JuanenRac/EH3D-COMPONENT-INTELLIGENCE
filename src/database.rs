@@ -324,9 +324,9 @@ impl Database {
                         blocked = true;
                     }
                 }
-                let values: BTreeSet<&str> = observations.iter().map(|o| o.value.trim()).collect();
-                if values.len() > 1 {
-                    let list: Vec<&str> = values.into_iter().collect();
+                let texts: Vec<&str> = observations.iter().map(|o| o.value.as_str()).collect();
+                let list = crate::value::distinct(&texts, config.compare_values_numerically);
+                if list.len() > 1 {
                     out.push(at(
                         Code::Conflict,
                         Some(name),

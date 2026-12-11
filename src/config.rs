@@ -21,6 +21,8 @@ pub struct Config {
     pub require_licence_for_export: bool,
     /// An observation that is only `inferred` can never make a record verified.
     pub inferred_blocks_verified: bool,
+    /// Two observations whose values are the same number with the same unit (`3.3 V`, `3,3 V`, `3300 mV`) are not a conflict. Off: the text is compared as written.
+    pub compare_values_numerically: bool,
     /// The most bytes a CSV file to import may have.
     pub csv_max_bytes: usize,
     /// The most data rows a CSV file may have.
@@ -48,6 +50,7 @@ impl Default for Config {
             max_observations: 64,
             require_licence_for_export: true,
             inferred_blocks_verified: true,
+            compare_values_numerically: false,
             csv_max_bytes: 16 * 1024 * 1024,
             csv_max_rows: 100_000,
             csv_max_columns: 16,
@@ -107,6 +110,8 @@ max_observations = {}
 # Rules of the checks
 require_licence_for_export = {}
 inferred_blocks_verified = {}
+# Two values with a unit that are the same number (3.3 V, 3,3 V and 3300 mV) are not a conflict; off compares the text as it is written
+compare_values_numerically = {}
 
 # Limits of a CSV file to import
 csv_max_bytes = {}
@@ -126,6 +131,7 @@ import_licence = {}
             d.max_observations,
             d.require_licence_for_export,
             d.inferred_blocks_verified,
+            d.compare_values_numerically,
             d.csv_max_bytes,
             d.csv_max_rows,
             d.csv_max_columns,
@@ -179,6 +185,9 @@ import_licence = {}
                 }
                 "inferred_blocks_verified" => {
                     config.inferred_blocks_verified = flag(value).ok_or_else(bad)?
+                }
+                "compare_values_numerically" => {
+                    config.compare_values_numerically = flag(value).ok_or_else(bad)?
                 }
                 "csv_max_bytes" => {
                     config.csv_max_bytes = positive(value).ok_or_else(bad)?;
