@@ -26,6 +26,7 @@ pub mod issue;
 pub mod merge;
 pub mod simulation;
 pub mod store;
+pub mod value;
 
 pub use database::{Component, Database, Finding, Observation};
 pub use error::CintError;
