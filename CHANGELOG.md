@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told, and two sources that wrote the same value in two ways can stop being a conflict
+
 - **Two sources that wrote the same value in two ways are not a conflict, when the new setting says so:** with `compare_values_numerically` on (off by default, so the text is compared as before), values that are the same number with the same base unit count as one: `3.3 V`, `3,3 V` and `3300 mV`; `4.7 kohm` and `4700 ohm`. The units are V, A, W, ohm (also the two signs of the ohm), F, H, Hz, s and m with a prefix from p to G. A comma that may be a thousands separator (`1,000`; not `0,001`, a number that starts with a zero is never grouped), a value with other text around it and a value with a unit that is not known are not read and are compared as text, so a doubtful value may show a conflict that is not one but never hides one that is. The only tolerance is the error of the arithmetic (a relative `1e-9`): `3.3 V` and `3.30001 V` are different. The message of the conflict lists each different value once.
 - **15 more tests** of the Rust code for the above, among them a seeded campaign that writes the same number with another prefix and checks that it is the same, and a hostile text that never panics and is never read as a value. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`).
 
