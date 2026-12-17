@@ -15,6 +15,8 @@ use crate::import::{import_csv, Imported};
 use crate::issue::{ImportCode, Issue};
 use crate::merge::merge;
 use crate::store::write_atomic;
+use eh3d_cli_kit::out::CheckedOut;
+use eh3d_cli_kit::text::one_line;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::Path;
@@ -91,26 +93,9 @@ fn print_findings(findings: &[Finding], out: &mut dyn Write) {
     }
 }
 
-/// A text from an input file, fit to print on one line: control characters and the Unicode line and paragraph separators become spaces.
-/// Only what is printed goes through here; what is compared or hashed does not.
-fn one_line(text: &str) -> String {
-    text.chars()
-        .map(|c| {
-            if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
-                ' '
-            } else {
-                c
-            }
-        })
-        .collect()
-}
-
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    let mut checked = CheckedOut {
-        inner: out,
-        error: None,
-    };
+    let mut checked = CheckedOut::new(out);
     let code = run_unchecked(args, &mut checked, err);
     match checked.finish() {
         Ok(()) => code,
@@ -118,46 +103,6 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
             let _ = writeln!(err, "error: the result could not be written: {error}");
             2
         }
-    }
-}
-
-/// The output of the command line. It keeps the first error of a write and the flush at the end is checked, so a result cut short (a full disk, a
-/// closed pipe) ends with the exit code 2 and is never taken for a whole one.
-struct CheckedOut<'a> {
-    inner: &'a mut dyn Write,
-    error: Option<std::io::Error>,
-}
-
-impl CheckedOut<'_> {
-    /// The first error of a write, or the error of the last flush.
-    fn finish(mut self) -> std::io::Result<()> {
-        match self.error.take() {
-            Some(error) => Err(error),
-            None => self.inner.flush(),
-        }
-    }
-
-    fn keep<T>(&mut self, result: std::io::Result<T>) -> std::io::Result<T> {
-        result.map_err(|error| {
-            let kind = error.kind();
-            self.error.get_or_insert(error);
-            std::io::Error::from(kind)
-        })
-    }
-}
-
-impl Write for CheckedOut<'_> {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        if self.error.is_some() {
-            return Err(std::io::Error::other("an earlier write failed"));
-        }
-        let result = self.inner.write(buf);
-        self.keep(result)
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        let result = self.inner.flush();
-        self.keep(result)
     }
 }
 
@@ -821,10 +766,7 @@ mod output_and_input_tests {
     #[test]
     fn a_write_that_fails_is_kept_and_the_later_ones_fail_too() {
         let mut sink = Broken;
-        let mut out = CheckedOut {
-            inner: &mut sink,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut sink);
         assert!(writeln!(out, "first").is_err());
         assert!(writeln!(out, "second").is_err());
         let error = out.finish().unwrap_err();
@@ -834,17 +776,11 @@ mod output_and_input_tests {
     #[test]
     fn the_flush_at_the_end_is_checked() {
         let mut sink = FailsOnFlush(Vec::new());
-        let mut out = CheckedOut {
-            inner: &mut sink,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut sink);
         writeln!(out, "all of it").unwrap();
         assert!(out.finish().is_err());
         let mut fine = Vec::new();
-        let mut out = CheckedOut {
-            inner: &mut fine,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut fine);
         writeln!(out, "all of it").unwrap();
         out.finish().unwrap();
         assert_eq!(fine, b"all of it\n");
