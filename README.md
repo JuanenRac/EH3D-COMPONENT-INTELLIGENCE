@@ -55,7 +55,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Tests | 🟡 | 245 tests of the Rust code and the 3 of the base are run by the CI. They use only data made by the tests themselves and the small files of `examples/`. They include a seeded simulation of the programs that export a list of parts with injected faults and recovery. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the record with exact identity, provenance of every observation, conflicts, confidence state, origin and licence, and the import of a CSV list of parts into a JSON file. Not written: other importers, the link with symbols and footprints, and the data sheets. |
-| Requirements | 🟠 | The 6 requirements are at prototype: code and tests exist, only on data made by the tests; none is validated. |
+| Requirements | 🟠 | Of the 35 requirements, 28 are implemented, 6 are at prototype and 1 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
