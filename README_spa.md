@@ -55,7 +55,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Pruebas | 🟡 | Las 245 pruebas del código Rust y las 3 de la base las ejecuta el CI. Usan solo datos hechos por las propias pruebas y los archivos pequeños de `examples/`. Incluyen una simulación con semilla fija de los programas que exportan una lista de piezas, con fallos inyectados y recuperación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el registro con identidad exacta, la procedencia de cada observación, los conflictos, el estado de confianza, el origen y la licencia, y la importación de una lista de piezas en CSV a un archivo JSON. Sin escribir: otros importadores, el enlace con símbolos y huellas y las hojas de datos. |
-| Requisitos | 🟠 | Los 6 requisitos están en prototipo: hay código y pruebas, solo con datos hechos por las pruebas; ninguno está validado. |
+| Requisitos | 🟠 | De los 35 requisitos, 28 están implementados, 6 en prototipo y 1 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
