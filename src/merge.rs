@@ -49,6 +49,15 @@ fn with_additions(old: &Component, new: &Component) -> Component {
             out.references.push(reference.clone());
         }
     }
+    for link in &new.links {
+        let known = out
+            .links
+            .iter()
+            .any(|l| l.kind == link.kind && l.library == link.library && l.name == link.name);
+        if !known {
+            out.links.push(link.clone());
+        }
+    }
     for (field, observations) in &new.fields {
         for o in observations {
             let known = out

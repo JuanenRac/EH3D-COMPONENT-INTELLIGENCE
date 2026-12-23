@@ -1,0 +1,61 @@
+{
+  "duplicates": {
+    "same_geometry": [],
+    "same_name": []
+  },
+  "files": [
+    {
+      "binary_losses": false,
+      "binary_version": null,
+      "bytes": 260,
+      "error": null,
+      "items": 1,
+      "kind": "kicad_symbols",
+      "path": "Device.kicad_sym",
+      "sha256": "fd1fa21eb087667d5a9f69b5d344e397a664c74d98a7b8e33a3048dd9b5536eb"
+    },
+    {
+      "binary_losses": false,
+      "binary_version": null,
+      "bytes": 167,
+      "error": null,
+      "items": 1,
+      "kind": "kicad_footprint",
+      "path": "R0603.kicad_mod",
+      "sha256": "629636d0b2a5f6d76cf96673ed1c0309aa4c2d99292cf54ba7216ff80eb891df"
+    }
+  ],
+  "format": "phoenix-libindex/1",
+  "items": [
+    {
+      "count": 2,
+      "file": "Device.kicad_sym",
+      "findings": [],
+      "geometry": null,
+      "hash": "4c2ba730d729cf4695dd042855fc091b3a428ff05ed493509d19a652fd58ea85",
+      "kind": "symbol",
+      "name": "R"
+    },
+    {
+      "count": 2,
+      "file": "R0603.kicad_mod",
+      "findings": [],
+      "geometry": "3b9713fd677fb6082a47e77d0fec1d8eee059f66b4f92a6f8eea1e0b56c544b0",
+      "hash": "b10cd7a21863bb2c12313f1e33d0cbbae034edefd0d3885bda0b9666c2a90f92",
+      "kind": "footprint",
+      "name": "R0603"
+    }
+  ],
+  "skipped": [],
+  "summary": {
+    "binary_libraries": 0,
+    "binary_with_losses": 0,
+    "files": 2,
+    "flagged": 0,
+    "footprints": 1,
+    "same_geometry": 0,
+    "same_name": 0,
+    "skipped": 0,
+    "symbols": 1
+  }
+}

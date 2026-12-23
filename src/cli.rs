@@ -9,14 +9,17 @@
 //! Exit codes: 0 everything is as expected, 1 the database has findings (or an export was refused), 2 the input or the arguments are unusable.
 
 use crate::config::Config;
-use crate::database::{Database, Finding, Status};
+use crate::database::{Database, Finding, LinkKind, Status};
 use crate::error::CintError;
 use crate::import::{import_csv, Imported};
 use crate::issue::{ImportCode, Issue};
+use crate::links::{add_link, check_links, LibraryIndex, Linked, Target};
 use crate::merge::merge;
 use crate::store::write_atomic;
+use crate::words::{say, Msg};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
+use eh3d_i18n::Lang;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::Path;
@@ -34,6 +37,12 @@ eh3d-component-intelligence [--config FILE] <command>
                                            make a database file from a CSV list of parts; an existing file is
                                            replaced only with --overwrite. With --merge the file must exist and the import only adds to it: new parts,
                                            and new values and references on draft records; a verified record is never changed
+  link <database.json> <manufacturer> <part> symbol|footprint <library> <name> <index.json>
+                                           point a record to a symbol or a footprint of the index that `phoenix libindex` writes; never verified,
+                                           and a verified record is never changed
+  check-links <database.json> <index.json> say which links are gone, changed or have more pins than pads
+
+`link` and `check-links` speak the language of the system, or the one of `--lang en|es|de|fr|it|ja|zh|pt`.
 
 Exit codes: 0 nothing found, 1 findings or a refused export, 2 unusable input (a CSV problem prints its EH3D-CINT code and line).
 ";
@@ -176,6 +185,20 @@ fn dispatch(
             .map_err(Some)?;
         args.drain(..2);
     }
+    // the language of the sentences of the commands about links
+    let mut lang = None;
+    if let Some(at) = args.iter().position(|a| a == "--lang") {
+        let chosen = args
+            .get(at + 1)
+            .and_then(|code| Lang::ALL.into_iter().find(|l| l.code() == code));
+        let (Some(chosen), true) = (chosen, matches!(args[0].as_str(), "link" | "check-links"))
+        else {
+            return Err(None);
+        };
+        lang = Some(chosen);
+        args.drain(at..at + 2);
+    }
+    let lang = lang.unwrap_or_else(Lang::from_env);
     let load = |path: &String| -> Result<Database, Option<CintError>> {
         let text = read_text(Path::new(path), config.max_database_bytes).map_err(Some)?;
         Database::from_json(&text, &config).map_err(Some)
@@ -317,8 +340,87 @@ fn dispatch(
             );
             Ok(0)
         }
+        ["link", _, manufacturer, part, kind, library, name, index] => {
+            let kind = match *kind {
+                "symbol" => LinkKind::Symbol,
+                "footprint" => LinkKind::Footprint,
+                _ => return Err(None),
+            };
+            let mut db = load(&args[1])?;
+            let index = load_index(index, &config).map_err(Some)?;
+            let target = Target {
+                kind,
+                library,
+                name,
+            };
+            let subject = format!("{manufacturer} {part} [{} {library}::{name}]", kind.word());
+            let done = match add_link(&mut db, manufacturer, part, target, &index, &config) {
+                Ok(done) => done,
+                Err(refusal) => {
+                    let line = format!("{subject}: {}", say(refusal.message(), lang, &[]));
+                    let _ = writeln!(out, "{}", one_line(&line));
+                    return Ok(1);
+                }
+            };
+            let message = match done {
+                Linked::Added => Msg::Added,
+                Linked::Updated => Msg::Updated,
+                Linked::Unchanged => Msg::Unchanged,
+            };
+            if done != Linked::Unchanged {
+                let text = db.to_canonical_json().map_err(Some)?;
+                // what is written must be readable again under the same limits
+                Database::from_json(&text, &config).map_err(Some)?;
+                if let Err(issue) = write_atomic(Path::new(&args[1]), &text, true) {
+                    let _ = writeln!(err, "{issue}");
+                    return Ok(2);
+                }
+            }
+            let line = format!("{subject}: {}", say(message, lang, &[]));
+            let _ = writeln!(out, "{}", one_line(&line));
+            Ok(0)
+        }
+        ["check-links", _, index] => {
+            let db = load(&args[1])?;
+            let index = load_index(index, &config).map_err(Some)?;
+            let findings = check_links(&db, &index);
+            for f in &findings {
+                let values: Vec<&str> = f.values.iter().map(String::as_str).collect();
+                let line = format!(
+                    "{} {} {} [{} {}::{}]: {}",
+                    f.code.as_str(),
+                    f.manufacturer,
+                    f.part_number,
+                    f.kind.word(),
+                    f.library,
+                    f.name,
+                    say(f.message, lang, &values)
+                );
+                let _ = writeln!(out, "{}", one_line(&line));
+            }
+            let links: usize = db.components.iter().map(|c| c.links.len()).sum();
+            let warnings = findings.iter().filter(|f| f.is_warning()).count();
+            let problems = findings.len() - warnings;
+            let summary = say(
+                Msg::Summary,
+                lang,
+                &[
+                    &links.to_string(),
+                    &problems.to_string(),
+                    &warnings.to_string(),
+                ],
+            );
+            let _ = writeln!(out, "# {summary}");
+            Ok(if problems == 0 { 0 } else { 1 })
+        }
         _ => Err(None),
     }
+}
+
+/// Read an index of libraries within the limit of the settings.
+fn load_index(path: &str, config: &Config) -> Result<LibraryIndex, CintError> {
+    let text = read_text(Path::new(path), config.max_index_bytes)?;
+    LibraryIndex::from_json(&text, config)
 }
 
 #[cfg(test)]

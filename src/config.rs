@@ -17,6 +17,10 @@ pub struct Config {
     pub max_components: usize,
     /// The most observations one field may hold.
     pub max_observations: usize,
+    /// The most bytes an index of libraries may have.
+    pub max_index_bytes: u64,
+    /// The most links to symbols and footprints one record may get from the `link` command.
+    pub max_links: usize,
     /// A record may be exported only when it records the licence of its data.
     pub require_licence_for_export: bool,
     /// An observation that is only `inferred` can never make a record verified.
@@ -48,6 +52,8 @@ impl Default for Config {
             max_database_bytes: 64 * 1024 * 1024,
             max_components: 200_000,
             max_observations: 64,
+            max_index_bytes: 64 * 1024 * 1024,
+            max_links: 32,
             require_licence_for_export: true,
             inferred_blocks_verified: true,
             compare_values_numerically: false,
@@ -107,6 +113,10 @@ max_database_bytes = {}
 max_components = {}
 max_observations = {}
 
+# The links to the libraries: the largest index that is read and the most links of one record
+max_index_bytes = {}
+max_links = {}
+
 # Rules of the checks
 require_licence_for_export = {}
 inferred_blocks_verified = {}
@@ -129,6 +139,8 @@ import_licence = {}
             d.max_database_bytes,
             d.max_components,
             d.max_observations,
+            d.max_index_bytes,
+            d.max_links,
             d.require_licence_for_export,
             d.inferred_blocks_verified,
             d.compare_values_numerically,
@@ -180,6 +192,8 @@ import_licence = {}
                     }
                     config.max_observations = n;
                 }
+                "max_index_bytes" => config.max_index_bytes = value.parse().map_err(|_| bad())?,
+                "max_links" => config.max_links = positive(value).ok_or_else(bad)?,
                 "require_licence_for_export" => {
                     config.require_licence_for_export = flag(value).ok_or_else(bad)?
                 }

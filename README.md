@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that import a list of parts from a CSV file into a JSON database kept as a file next to the project (`import`, `check-csv`, `list`) and that find what is wrong with a database: duplicate identities, observations without a source, sources that disagree, records marked verified while something is pending, and records without a recorded origin or licence; they refuse to export data without a licence and never replace an existing file without an explicit order. All of it is tested only with data made by its own tests and with the small files of `examples/`. What does not exist: other import formats (only the CSV of `docs/CSV_FORMAT.md`), merging an import into an existing database, and the link with the symbols and footprints of the design tool. A database with a key it does not know is refused, and a record marked verified that holds no data is reported and not exported. `import --merge` adds an import to a database that exists without ever changing a verified record.
+**Honesty check - what actually runs today:** a Rust library and a command line that import a list of parts from a CSV file into a JSON database kept as a file next to the project (`import`, `check-csv`, `list`) and that find what is wrong with a database: duplicate identities, observations without a source, sources that disagree, records marked verified while something is pending, and records without a recorded origin or licence; they refuse to export data without a licence and never replace an existing file without an explicit order. All of it is tested only with data made by its own tests and with the small files of `examples/`. A record can point to the symbols and footprints of existing EAGLE and KiCad libraries, through the index that `phoenix libindex` writes (`link`, `check-links`, in eight languages): they show what is gone, what changed and more pins than pads. What does not exist: other import formats (only the CSV of `docs/CSV_FORMAT.md`) and the check of which pin goes to which pad. A database with a key it does not know is refused, and a record marked verified that holds no data is reported and not exported. `import --merge` adds an import to a database that exists without ever changing a verified record.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Maturity | Scaffolding |
-| Tests | 248 |
+| Tests | 258 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 3 tests of the base run in CI and pass. |
-| Tests | 🟡 | 245 tests of the Rust code and the 3 of the base are run by the CI. They use only data made by the tests themselves and the small files of `examples/`. They include a seeded simulation of the programs that export a list of parts with injected faults and recovery. |
+| Tests | 🟡 | 255 tests of the Rust code and the 3 of the base are run by the CI. They use only data made by the tests themselves and the small files of `examples/`. They include a seeded simulation of the programs that export a list of parts with injected faults and recovery. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
-| Planned function | 🟠 | Written: the record with exact identity, provenance of every observation, conflicts, confidence state, origin and licence, and the import of a CSV list of parts into a JSON file. Not written: other importers, the link with symbols and footprints, and the data sheets. |
-| Requirements | 🟠 | Of the 35 requirements, 28 are implemented, 6 are at prototype and 1 are planned; none is validated, and everything has only run on data made by the tests. |
+| Planned function | 🟠 | Written: the record with exact identity, provenance of every observation, conflicts, confidence state, origin and licence, the import of a CSV list of parts into a JSON file, and the links to the symbols and footprints of a library index. Not written: other importers, which pin goes to which pad, and the data sheets. |
+| Requirements | 🟠 | Of the 40 requirements, 33 are implemented, 7 are at prototype and 0 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a JSON database of components, check it (`check`), print one component with all its observations (`show`), list the components (`list`) and export it only when every record records the licence of its data (`export`); they also read a CSV list of parts into a new database file (`import`, with `check-csv` to only check the file) and never replace an existing file without an explicit order. A setting (`compare_values_numerically`, off by default) lets two sources that wrote the same value in two ways (`3.3 V`, `3,3 V`, `3300 mV`) not count as a conflict. **Planned:** other importers, the link with the symbols and footprints of the design tool, and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a JSON database of components, check it (`check`), print one component with all its observations (`show`), list the components (`list`) and export it only when every record records the licence of its data (`export`); they also read a CSV list of parts into a new database file (`import`, with `check-csv` to only check the file) and never replace an existing file without an explicit order. A setting (`compare_values_numerically`, off by default) lets two sources that wrote the same value in two ways (`3.3 V`, `3,3 V`, `3300 mV`) not count as a conflict. A record can be linked to a symbol or a footprint of the library index of the design tool (`link`) and the links checked against a newer index (`check-links`). **Planned:** other importers and a kind of server task.
 
 ## 🧩 Role in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 245 tests (`cargo test`) and the base has 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 255 tests (`cargo test`) and the base has 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    rules for anyone who changes the repository
 ├── src/                                         the library and the command line
 ├── tests/                                       the check that keeps the register of requirements true
-├── examples/                                    small CSV files and a settings file to try the commands
+├── examples/                                    sample CSV, settings and library index
 ├── Cargo.toml Cargo.lock deny.toml              Rust package and policy of the dependencies
 ├── rust-toolchain.toml                          the pinned Rust toolchain
 ├── tools/                                       the repository check, its tests and the picture tools
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Known limits today**
 
-* Early code: it is tested only with data made by its own tests and the small files of `examples/`; the only import format is the CSV list of parts, an import cannot be merged into an existing database, and there is no link with the design tool.
+* Early code: it is tested only with data made by its own tests and the small files of `examples/`; the only import format is the CSV list of parts, the links to libraries have been tried on an index of two files written by hand, and the index does not say which symbol pin goes to which pad.
 
 **Next**
 

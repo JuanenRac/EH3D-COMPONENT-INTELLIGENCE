@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui importent une liste de pièces depuis un fichier CSV vers une base JSON conservée comme fichier à côté du projet (`import`, `check-csv`, `list`) et qui trouvent ce qui ne va pas dans une base : identités en double, observations sans source, sources qui divergent, fiches marquées vérifiées alors que quelque chose reste en attente, fiches sans origine ni licence enregistrées ; elles refusent d'exporter des données sans licence et ne remplacent jamais un fichier existant sans ordre explicite. Tout n'est testé que sur des données faites par ses propres tests et sur les petits fichiers de `examples/`. N'existent pas : d'autres formats d'import (seulement le CSV de `docs/CSV_FORMAT.md`), la fusion d'un import dans une base existante et le lien avec les symboles et empreintes de l'outil de conception. Une base contenant une clé inconnue est refusée, et un enregistrement marqué comme vérifié sans aucune donnée est signalé et n'est pas exporté. `import --merge` ajoute une importation à une base de données existante sans jamais modifier une fiche vérifiée.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui importent une liste de pièces depuis un fichier CSV vers une base JSON conservée comme fichier à côté du projet (`import`, `check-csv`, `list`) et qui trouvent ce qui ne va pas dans une base : identités en double, observations sans source, sources qui divergent, fiches marquées vérifiées alors que quelque chose reste en attente, fiches sans origine ni licence enregistrées ; elles refusent d'exporter des données sans licence et ne remplacent jamais un fichier existant sans ordre explicite. Tout n'est testé que sur des données faites par ses propres tests et sur les petits fichiers de `examples/`. Une fiche peut pointer vers les symboles et empreintes de bibliothèques EAGLE et KiCad existantes, au moyen de l'index qu'écrit `phoenix libindex` (`link`, `check-links`, en huit langues) : on voit ce qui manque, ce qui a changé et plus de broches que de pastilles. N'existent pas : d'autres formats d'import (seulement le CSV de `docs/CSV_FORMAT.md`) et le contrôle de la broche qui va à chaque pastille. Une base contenant une clé inconnue est refusée, et un enregistrement marqué comme vérifié sans aucune donnée est signalé et n'est pas exporté. `import --merge` ajoute une importation à une base de données existante sans jamais modifier une fiche vérifiée.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Maturité | Échafaudage |
-| Tests | 248 |
+| Tests | 258 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,14 +52,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 3 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 245 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Elles incluent une simulation à graine fixe de les programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
+| Tests | 🟡 | Les 255 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Elles incluent une simulation à graine fixe de les programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
-| Fonction prévue | 🟠 | Écrit : la fiche à identité exacte, la provenance de chaque observation, les conflits, l'état de confiance, l'origine et la licence, et l'import d'une liste de pièces CSV vers un fichier JSON. Non écrit : d'autres importeurs, le lien avec symboles et empreintes et les fiches techniques. |
-| Exigences | 🟠 | Sur les 35 exigences, 28 sont mises en œuvre, 6 sont au stade de prototype et 1 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
+| Fonction prévue | 🟠 | Écrit : la fiche à identité exacte, la provenance de chaque observation, les conflits, l'état de confiance, l'origine et la licence, l'import d'une liste de pièces CSV vers un fichier JSON et les liens avec les symboles et empreintes d'un index de bibliothèques. Non écrit : d'autres importeurs, quelle broche va à quelle pastille et les fiches techniques. |
+| Exigences | 🟠 | Sur les 40 exigences, 33 sont mises en œuvre, 7 sont au stade de prototype et 0 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une base JSON de composants, la contrôlent (`check`), affichent un composant avec toutes ses observations (`show`), listent les composants (`list`) et ne l'exportent que si chaque fiche note la licence de ses données (`export`) ; elles lisent aussi une liste de pièces CSV vers un nouveau fichier de base (`import`, avec `check-csv` pour ne contrôler que le fichier) et ne remplacent jamais un fichier existant sans ordre explicite. Un réglage (`compare_values_numerically`, désactivé par défaut) permet que deux sources qui ont écrit la même valeur de deux façons (`3.3 V`, `3,3 V`, `3300 mV`) ne comptent pas comme un conflit. **Prévu :** d'autres importeurs, le lien avec les symboles et empreintes de l'outil de conception et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une base JSON de composants, la contrôlent (`check`), affichent un composant avec toutes ses observations (`show`), listent les composants (`list`) et ne l'exportent que si chaque fiche note la licence de ses données (`export`) ; elles lisent aussi une liste de pièces CSV vers un nouveau fichier de base (`import`, avec `check-csv` pour ne contrôler que le fichier) et ne remplacent jamais un fichier existant sans ordre explicite. Un réglage (`compare_values_numerically`, désactivé par défaut) permet que deux sources qui ont écrit la même valeur de deux façons (`3.3 V`, `3,3 V`, `3300 mV`) ne comptent pas comme un conflit. Une fiche peut être liée à un symbole ou à une empreinte de l'index des bibliothèques de l'outil de conception (`link`) et les liens sont contrôlés avec un index plus récent (`check-links`). **Prévu :** d'autres importeurs et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 245 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 255 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    règles pour quiconque modifie le dépôt
 ├── src/                                         la bibliothèque et la ligne de commande
 ├── tests/                                       le test qui garde vrai le registre des exigences
-├── examples/                                    petits fichiers CSV et un fichier de réglages pour essayer les commandes
+├── examples/                                    exemples : CSV, réglages et index
 ├── Cargo.toml Cargo.lock deny.toml              paquet Rust et politique des dépendances
 ├── rust-toolchain.toml                          la toolchain Rust épinglée
 ├── tools/                                       le contrôle du dépôt, ses tests et les outils des images
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Limites connues aujourd'hui**
 
-* Code initial : testé seulement sur des données de ses propres tests et sur les petits fichiers de `examples/` ; le seul format d'import est la liste de pièces CSV, un import ne peut pas être fusionné dans une base existante et il n'y a aucun lien avec l'outil de conception.
+* Code de début : essayé seulement sur les données de ses propres tests et sur les petits fichiers de `examples/` ; le seul format d'import est la liste de pièces CSV, les liens avec les bibliothèques n'ont été essayés qu'avec un index de deux fichiers écrits à la main, et l'index ne dit pas quelle broche du symbole va à quelle pastille.
 
 **Ensuite**
 

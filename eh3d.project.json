@@ -20,7 +20,7 @@
     "EH3D-COMMON"
   ],
   "build": "cargo build --release; cargo test",
-  "notes": "Scaffolding v0.0.9: early code. Technical database of electronic components in which every value carries its provenance: a Rust library and command line that read a JSON database, find duplicate identities, observations without a source, sources that disagree, records marked verified while something is pending and records without a recorded origin or licence, and refuse to export data without a licence. It also imports a CSV list of parts into a JSON database file kept next to the project, with bounded reading and stable refusal codes. It has only been tested with data made by its own tests and small example files; other import formats and the link with the symbols and footprints of the design tool are not written.",
+  "notes": "Scaffolding v0.0.9: early code. Technical database of electronic components in which every value carries its provenance: a Rust library and command line that read a JSON database, find duplicate identities, observations without a source, sources that disagree, records marked verified while something is pending and records without a recorded origin or licence, and refuse to export data without a licence. It also imports a CSV list of parts into a JSON database file kept next to the project, with bounded reading and stable refusal codes. It has only been tested with data made by its own tests and small example files; A record can point to the symbols and footprints of the library index of the design tool and the links are checked against it; other import formats and the check of which pin goes to which pad are not written.",
   "native_version": {
     "file": "VERSION",
     "pattern": "^(\\d+\\.\\d+\\.\\d+)"

@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che importano un elenco di parti da un file CSV in una base di dati JSON conservata come file accanto al progetto (`import`, `check-csv`, `list`) e che trovano ciò che non va in una base: identità duplicate, osservazioni senza fonte, fonti in disaccordo, schede segnate come verificate con qualcosa in sospeso e schede senza origine o licenza registrate; rifiutano di esportare dati senza licenza e non sostituiscono mai un file esistente senza un ordine esplicito. Tutto è provato solo su dati prodotti dai propri test e sui piccoli file di `examples/`. Non esistono: altri formati di importazione (solo il CSV di `docs/CSV_FORMAT.md`), l'unione di un'importazione con una base esistente e il collegamento con simboli e impronte dello strumento di progetto. Una base di dati con una chiave sconosciuta viene rifiutata, e un record segnato come verificato senza alcun dato viene segnalato e non esportato. `import --merge` aggiunge un'importazione a un database esistente senza mai modificare una scheda verificata.
+**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che importano un elenco di parti da un file CSV in una base di dati JSON conservata come file accanto al progetto (`import`, `check-csv`, `list`) e che trovano ciò che non va in una base: identità duplicate, osservazioni senza fonte, fonti in disaccordo, schede segnate come verificate con qualcosa in sospeso e schede senza origine o licenza registrate; rifiutano di esportare dati senza licenza e non sostituiscono mai un file esistente senza un ordine esplicito. Tutto è provato solo su dati prodotti dai propri test e sui piccoli file di `examples/`. Una scheda può puntare ai simboli e alle impronte di librerie EAGLE e KiCad esistenti, tramite l'indice scritto da `phoenix libindex` (`link`, `check-links`, in otto lingue): mostrano cosa manca, cosa è cambiato e se ci sono più pin che piazzole. Non esistono: altri formati di importazione (solo il CSV di `docs/CSV_FORMAT.md`) e il controllo di quale pin va a quale piazzola. Una base di dati con una chiave sconosciuta viene rifiutata, e un record segnato come verificato senza alcun dato viene segnalato e non esportato. `import --merge` aggiunge un'importazione a un database esistente senza mai modificare una scheda verificata.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.0.9` |
 | Maturità | Impalcatura |
-| Test | 248 |
+| Test | 258 |
 | Stack tecnologico | Rust, Python 3.10+ |
 | Su hardware reale | Non ancora eseguito su hardware |
 
@@ -52,14 +52,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 3 test della base girano nella CI e passano. |
-| Test | 🟡 | I 245 test del codice Rust e i 3 della base sono eseguiti dalla CI. Usano solo dati prodotti dai test stessi e i piccoli file di `examples/`. Includono una simulazione a seme fisso di i programmi che esportano un elenco di componenti, con guasti iniettati e ripristino. |
+| Test | 🟡 | I 255 test del codice Rust e i 3 della base sono eseguiti dalla CI. Usano solo dati prodotti dai test stessi e i piccoli file di `examples/`. Includono una simulazione a seme fisso di i programmi che esportano un elenco di componenti, con guasti iniettati e ripristino. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
-| Funzione pianificata | 🟠 | Scritto: la scheda con identità esatta, la provenienza di ogni osservazione, i conflitti, lo stato di fiducia, l'origine e la licenza, e l'importazione di un elenco di parti CSV in un file JSON. Non scritto: altri importatori, il collegamento con simboli e impronte e i datasheet. |
-| Requisiti | 🟠 | Dei 35 requisiti, 28 sono implementati, 6 a livello di prototipo e 1 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
+| Funzione pianificata | 🟠 | Scritto: la scheda con identità esatta, la provenienza di ogni osservazione, i conflitti, lo stato di fiducia, l'origine e la licenza, l'importazione di un elenco di parti CSV in un file JSON e i collegamenti con simboli e impronte di un indice di librerie. Non scritto: altri importatori, quale pin va a quale piazzola e i datasheet. |
+| Requisiti | 🟠 | Dei 40 requisiti, 33 sono implementati, 7 a livello di prototipo e 0 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una base di dati JSON di componenti, la controllano (`check`), mostrano un componente con tutte le sue osservazioni (`show`), elencano i componenti (`list`) e la esportano solo se ogni scheda annota la licenza dei suoi dati (`export`); leggono anche un elenco di parti CSV in un nuovo file di base (`import`, con `check-csv` per controllare solo il file) e non sostituiscono mai un file esistente senza un ordine esplicito. Un'impostazione (`compare_values_numerically`, disattivata per impostazione predefinita) fa sì che due fonti che hanno scritto lo stesso valore in due modi (`3.3 V`, `3,3 V`, `3300 mV`) non contino come conflitto. **Pianificato:** altri importatori, il collegamento con simboli e impronte dello strumento di progetto e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una base di dati JSON di componenti, la controllano (`check`), mostrano un componente con tutte le sue osservazioni (`show`), elencano i componenti (`list`) e la esportano solo se ogni scheda annota la licenza dei suoi dati (`export`); leggono anche un elenco di parti CSV in un nuovo file di base (`import`, con `check-csv` per controllare solo il file) e non sostituiscono mai un file esistente senza un ordine esplicito. Un'impostazione (`compare_values_numerically`, disattivata per impostazione predefinita) fa sì che due fonti che hanno scritto lo stesso valore in due modi (`3.3 V`, `3,3 V`, `3300 mV`) non contino come conflitto. Una scheda può essere collegata a un simbolo o a un'impronta dell'indice delle librerie dello strumento di progetto (`link`) e i collegamenti si controllano con un indice più recente (`check-links`). **Pianificato:** altri importatori e un tipo di attività del server.
 
 ## 🧩 Ruolo in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 245 test (`cargo test`) e la base ne ha 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 255 test (`cargo test`) e la base ne ha 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    regole per chi modifica il repository
 ├── src/                                         la libreria e la riga di comando
 ├── tests/                                       il test che mantiene vero il registro dei requisiti
-├── examples/                                    piccoli file CSV e un file di impostazioni per provare i comandi
+├── examples/                                    esempi: CSV, impostazioni e indice
 ├── Cargo.toml Cargo.lock deny.toml              pacchetto Rust e politica delle dipendenze
 ├── rust-toolchain.toml                          la toolchain Rust fissata
 ├── tools/                                       il controllo del repository, i suoi test e gli strumenti delle immagini
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Limiti noti oggi**
 
-* Codice iniziale: provato solo su dati dei propri test e sui piccoli file di `examples/`; l'unico formato di importazione è l'elenco di parti CSV, un'importazione non si può unire a una base esistente e non c'è collegamento con lo strumento di progetto.
+* Codice iniziale: provato solo su dati dei propri test e sui piccoli file di `examples/`; l'unico formato di importazione è l'elenco di parti CSV, i collegamenti alle librerie sono stati provati con un indice di due file scritti a mano, e l'indice non dice quale pin del simbolo va a quale piazzola.
 
 **Prossimi passi**
 

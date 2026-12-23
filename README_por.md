@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que importam uma lista de peças de um ficheiro CSV para uma base de dados JSON guardada como ficheiro junto do projeto (`import`, `check-csv`, `list`) e que encontram o que está errado numa base: identidades duplicadas, observações sem fonte, fontes que discordam, registos marcados como verificados com algo pendente e registos sem origem ou licença registadas; recusam exportar dados sem licença e nunca substituem um ficheiro existente sem uma ordem explícita. Tudo foi testado apenas com dados feitos pelos próprios testes e com os ficheiros pequenos de `examples/`. O que não existe: outros formatos de importação (só o CSV de `docs/CSV_FORMAT.md`), juntar uma importação a uma base existente e a ligação com os símbolos e pegadas da ferramenta de projeto. Uma base de dados com uma chave desconhecida é recusada, e um registo marcado como verificado sem quaisquer dados é assinalado e não é exportado. `import --merge` acrescenta uma importação a uma base de dados existente sem nunca alterar um registo verificado.
+**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que importam uma lista de peças de um ficheiro CSV para uma base de dados JSON guardada como ficheiro junto do projeto (`import`, `check-csv`, `list`) e que encontram o que está errado numa base: identidades duplicadas, observações sem fonte, fontes que discordam, registos marcados como verificados com algo pendente e registos sem origem ou licença registadas; recusam exportar dados sem licença e nunca substituem um ficheiro existente sem uma ordem explícita. Tudo foi testado apenas com dados feitos pelos próprios testes e com os ficheiros pequenos de `examples/`. Um registo pode apontar para os símbolos e pegadas de bibliotecas EAGLE e KiCad existentes, através do índice que o `phoenix libindex` escreve (`link`, `check-links`, em oito idiomas): mostram o que falta, o que mudou e se há mais pinos do que pads. O que não existe: outros formatos de importação (só o CSV de `docs/CSV_FORMAT.md`) e a verificação de que pino vai para que pad. Uma base de dados com uma chave desconhecida é recusada, e um registo marcado como verificado sem quaisquer dados é assinalado e não é exportado. `import --merge` acrescenta uma importação a uma base de dados existente sem nunca alterar um registo verificado.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.0.9` |
 | Maturidade | Estrutura inicial |
-| Testes | 248 |
+| Testes | 258 |
 | Tecnologias | Rust, Python 3.10+ |
 | Em hardware real | Ainda não executado em hardware |
 
@@ -52,14 +52,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 3 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 245 testes do código Rust e os 3 da base são executados pelo CI. Usam apenas dados feitos pelos próprios testes e os ficheiros pequenos de `examples/`. Incluem uma simulação com semente fixa de os programas que exportam uma lista de peças, com falhas injetadas e recuperação. |
+| Testes | 🟡 | Os 255 testes do código Rust e os 3 da base são executados pelo CI. Usam apenas dados feitos pelos próprios testes e os ficheiros pequenos de `examples/`. Incluem uma simulação com semente fixa de os programas que exportam uma lista de peças, com falhas injetadas e recuperação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
-| Função planeada | 🟠 | Escrito: o registo com identidade exata, a proveniência de cada observação, os conflitos, o estado de confiança, a origem e a licença, e a importação de uma lista de peças em CSV para um ficheiro JSON. Por escrever: outros importadores, a ligação com símbolos e pegadas e as folhas de dados. |
-| Requisitos | 🟠 | Dos 35 requisitos, 28 estão implementados, 6 em protótipo e 1 planeados; nenhum está validado e tudo só correu com dados feitos pelos testes. |
+| Função planeada | 🟠 | Escrito: o registo com identidade exata, a proveniência de cada observação, os conflitos, o estado de confiança, a origem e a licença, a importação de uma lista de peças em CSV para um ficheiro JSON e as ligações aos símbolos e pegadas de um índice de bibliotecas. Por escrever: outros importadores, que pino vai para que pad e as folhas de dados. |
+| Requisitos | 🟠 | Dos 40 requisitos, 33 estão implementados, 7 em protótipo e 0 planeados; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma base de dados JSON de componentes, verificam-na (`check`), mostram um componente com todas as suas observações (`show`), listam os componentes (`list`) e só a exportam se cada registo anotar a licença dos seus dados (`export`); leem também uma lista de peças em CSV para um novo ficheiro de base (`import`, com `check-csv` para verificar apenas o ficheiro) e nunca substituem um ficheiro existente sem uma ordem explícita. Uma definição (`compare_values_numerically`, desligada por omissão) permite que duas fontes que escreveram o mesmo valor de duas formas (`3.3 V`, `3,3 V`, `3300 mV`) não contem como conflito. **Planeado:** outros importadores, a ligação com os símbolos e pegadas da ferramenta de projeto e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma base de dados JSON de componentes, verificam-na (`check`), mostram um componente com todas as suas observações (`show`), listam os componentes (`list`) e só a exportam se cada registo anotar a licença dos seus dados (`export`); leem também uma lista de peças em CSV para um novo ficheiro de base (`import`, com `check-csv` para verificar apenas o ficheiro) e nunca substituem um ficheiro existente sem uma ordem explícita. Uma definição (`compare_values_numerically`, desligada por omissão) permite que duas fontes que escreveram o mesmo valor de duas formas (`3.3 V`, `3,3 V`, `3300 mV`) não contem como conflito. Um registo pode ser ligado a um símbolo ou a uma pegada do índice de bibliotecas da ferramenta de projeto (`link`) e as ligações são verificadas com um índice mais recente (`check-links`). **Planeado:** outros importadores e um tipo de tarefa do servidor.
 
 ## 🧩 Papel no EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-O código tem 245 testes (`cargo test`) e a base tem 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
+O código tem 255 testes (`cargo test`) e a base tem 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
 
 ## 🏗️ Compilação e publicação
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    regras para quem altera o repositório
 ├── src/                                         a biblioteca e a linha de comandos
 ├── tests/                                       o teste que mantém verdadeiro o registo de requisitos
-├── examples/                                    ficheiros CSV pequenos e um ficheiro de definições para experimentar os comandos
+├── examples/                                    exemplos: CSV, definições e índice
 ├── Cargo.toml Cargo.lock deny.toml              pacote Rust e política das dependências
 ├── rust-toolchain.toml                          a toolchain de Rust fixada
 ├── tools/                                       a verificação do repositório, os seus testes e as ferramentas das imagens
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Limites conhecidos hoje**
 
-* Código inicial: só testado com dados dos próprios testes e com os ficheiros pequenos de `examples/`; o único formato de importação é a lista de peças em CSV, uma importação não se pode juntar a uma base existente e não há ligação com a ferramenta de projeto.
+* Código inicial: só testado com dados dos próprios testes e com os ficheiros pequenos de `examples/`; o único formato de importação é a lista de peças em CSV, as ligações às bibliotecas só foram testadas com um índice de dois ficheiros escritos à mão, e o índice não diz que pino do símbolo vai para que pad.
 
 **A seguir**
 

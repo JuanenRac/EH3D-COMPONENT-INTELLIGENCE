@@ -36,6 +36,9 @@ pub enum CintError {
     /// The database is not valid JSON of the expected shape.
     #[error("the database cannot be read: {0}")]
     BadJson(String),
+    /// The index of the libraries is not one.
+    #[error("the library index cannot be read: {0}")]
+    BadIndex(String),
     /// A bound of the configuration was exceeded.
     #[error("limit exceeded: {what}")]
     TooLarge {

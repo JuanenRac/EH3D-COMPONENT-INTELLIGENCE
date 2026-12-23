@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，把 CSV 文件中的零件清单导入到保存在项目旁的 JSON 数据库文件中（`import`、`check-csv`、`list`），并找出数据库中的问题：重复的身份、没有来源的观测值、相互矛盾的来源、仍有待办却被标为已验证的记录，以及没有记录来源或许可证的记录；没有许可证的数据拒绝导出，没有明确指令也绝不替换已有文件。所有这些只用自身测试生成的数据和 `examples/` 中的小文件测试过。尚不存在：其他导入格式（只有 `docs/CSV_FORMAT.md` 的 CSV）、把一次导入合并到已有数据库，以及与设计工具符号和封装的连接。含有未知键的数据库会被拒绝；标记为已核实却没有任何数据的记录会被报告，且不会导出。 `import --merge` 把导入内容添加到已有数据库中，且从不改动已核实的记录。
+**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，把 CSV 文件中的零件清单导入到保存在项目旁的 JSON 数据库文件中（`import`、`check-csv`、`list`），并找出数据库中的问题：重复的身份、没有来源的观测值、相互矛盾的来源、仍有待办却被标为已验证的记录，以及没有记录来源或许可证的记录；没有许可证的数据拒绝导出，没有明确指令也绝不替换已有文件。所有这些只用自身测试生成的数据和 `examples/` 中的小文件测试过。记录可以通过 `phoenix libindex` 写出的索引指向现有 EAGLE 和 KiCad 库中的符号与封装（`link`、`check-links`，八种语言）：显示缺失的、改变的以及引脚多于焊盘的情况。尚不存在：其他导入格式（只有 `docs/CSV_FORMAT.md` 的 CSV），以及哪个引脚接哪个焊盘的检查。含有未知键的数据库会被拒绝；标记为已核实却没有任何数据的记录会被报告，且不会导出。 `import --merge` 把导入内容添加到已有数据库中，且从不改动已核实的记录。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.0.9` |
 | 成熟度 | 脚手架 |
-| 测试 | 248 |
+| 测试 | 258 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 3 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 245 个测试和基础部分的 3 个测试由 CI 运行。它们只使用测试自己生成的数据和 `examples/` 中的小文件。其中包括对导出元件清单的程序的固定种子模拟，含注入故障与恢复。 |
+| 测试 | 🟡 | Rust 代码的 255 个测试和基础部分的 3 个测试由 CI 运行。它们只使用测试自己生成的数据和 `examples/` 中的小文件。其中包括对导出元件清单的程序的固定种子模拟，含注入故障与恢复。 |
 | 真实硬件 | 🟠 | 没有在任何机床或电路板上运行过：这里没有任何内容在硬件上试过。 |
-| 计划的功能 | 🟠 | 已编写：具有准确身份的记录、每个观测值的来源、冲突、可信状态、来历和许可证，以及把 CSV 零件清单导入 JSON 文件。未编写：其他导入器、与符号和封装的连接以及数据手册。 |
-| 需求 | 🟠 | 在 35 项需求中，28 项已实现，6 项处于原型阶段，1 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
+| 计划的功能 | 🟠 | 已编写：具有准确身份的记录、每个观测值的来源、冲突、可信状态、来历和许可证，把 CSV 零件清单导入 JSON 文件，以及与库索引中符号和封装的链接。未编写：其他导入器、引脚与焊盘的对应以及数据手册。 |
+| 需求 | 🟠 | 在 40 项需求中，33 项已实现，7 项处于原型阶段，0 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，读取元器件的 JSON 数据库、检查它（`check`）、显示一个元器件及其所有观测值（`show`）、列出元器件（`list`），并且只有在每条记录都注明数据许可证时才导出（`export`）；它们还把 CSV 零件清单读入新的数据库文件（`import`，只检查文件用 `check-csv`），没有明确指令绝不替换已有文件。 一个设置（`compare_values_numerically`，默认关闭）可让用两种写法写出同一数值的两个来源（`3.3 V`、`3,3 V`、`3300 mV`）不算作冲突。 **计划中：** 其他导入器、与设计工具符号和封装的连接，以及一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，读取元器件的 JSON 数据库、检查它（`check`）、显示一个元器件及其所有观测值（`show`）、列出元器件（`list`），并且只有在每条记录都注明数据许可证时才导出（`export`）；它们还把 CSV 零件清单读入新的数据库文件（`import`，只检查文件用 `check-csv`），没有明确指令绝不替换已有文件。 一个设置（`compare_values_numerically`，默认关闭）可让用两种写法写出同一数值的两个来源（`3.3 V`、`3,3 V`、`3300 mV`）不算作冲突。 记录可以链接到设计工具库索引中的符号或封装（`link`），并用更新的索引检查这些链接（`check-links`）。**计划中：** 其他导入器和一种服务器任务。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 245 个测试（`cargo test`），基础部分有 3 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 255 个测试（`cargo test`），基础部分有 3 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    修改仓库的人需遵守的规则
 ├── src/                                         库和命令行
 ├── tests/                                       保持需求登记表真实的测试
-├── examples/                                    用于试用命令的小型 CSV 文件和设置文件
+├── examples/                                    CSV、设置和库索引示例
 ├── Cargo.toml Cargo.lock deny.toml              Rust 包与依赖策略
 ├── rust-toolchain.toml                          固定的 Rust 工具链
 ├── tools/                                       仓库检查、其测试以及图片工具
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **目前已知的限制**
 
-* 早期代码：只用自身测试的数据和 `examples/` 中的小文件测试过；导入格式只有 CSV 零件清单，导入不能合并到已有数据库，也没有与设计工具的连接。
+* 早期代码：只用自身测试的数据和 `examples/` 中的小文件测试过；导入格式只有 CSV 零件清单，与库的链接只用手写的两个文件的索引测试过，索引也不说明符号的哪个引脚接哪个焊盘。
 
 **下一步**
 

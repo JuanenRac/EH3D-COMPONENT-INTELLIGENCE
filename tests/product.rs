@@ -62,6 +62,7 @@ fn part(manufacturer: &str, number: &str) -> Component {
         }),
         licence: Some("own notes".into()),
         references: vec![],
+        links: vec![],
         fields,
     }
 }

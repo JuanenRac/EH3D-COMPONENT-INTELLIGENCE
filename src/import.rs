@@ -140,6 +140,7 @@ pub fn import_csv(bytes: &[u8], source: &str, config: &Config) -> Result<Importe
             }),
             licence: Some(config.import_licence.trim().to_string()).filter(|l| !l.is_empty()),
             references: vec![],
+            links: vec![],
             fields: BTreeMap::new(),
         });
         if manufacturer < component.manufacturer.as_str() {

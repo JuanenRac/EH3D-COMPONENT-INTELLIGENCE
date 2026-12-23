@@ -79,7 +79,7 @@ All of them are lines of the settings file (`examples/settings.cfg` shows every 
 | `EH3D-CINT-113` | the output file could not be written |
 
 Codes are never reused. A problem is printed as `EH3D-CINT-111 line 3: the reference ...`; the exit code is 2 when the input is unusable.
-The findings of `check` on a database keep their own codes, `PHOENIX-CINT-001` to `PHOENIX-CINT-007`.
+The findings of `check` on a database keep their own codes, `PHOENIX-CINT-001` to `PHOENIX-CINT-007` (the links add `008` to `011`, see `DATABASE_FORMAT.md`).
 
 ## Not in this version
 

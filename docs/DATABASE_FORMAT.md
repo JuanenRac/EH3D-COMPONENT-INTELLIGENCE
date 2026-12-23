@@ -33,12 +33,14 @@ The database is **one JSON file kept next to the project** (for example `parts.j
 | `origin` | `{"kind": "manual" or "import", "source": ...}`; an import must name its source. |
 | `licence` | The licence of the data, as written by the person who reviewed it; empty means it cannot be exported. |
 | `references` | Reference designators that use the part; left out of the file when empty. Added by the import. |
+| `links` | The symbols and footprints of existing libraries, left out when there are none: `kind` (`symbol` or `footprint`), `library` (the path of the file as the index writes it), `name`, `sha256` (the hash of the content when linked) and `verified` (a person compared it with the data sheet; no command sets it). A record marked `verified` with a link that is not is a finding. |
 | `fields` | By field name, a list of observations: `value`, `method` (`extracted`, `transcribed`, `inferred`, `verified`, `measured`), `source`, and optionally `page`, `table`, `revision`, `consulted` (text, as the person wrote it). |
 
 ## Canonical form
 
 The commands that write a file (`import`) write it in a fixed form, so that the same content always gives the same bytes:
 
+* the links of a record sorted by kind, library and name;
 * components sorted by identity (manufacturer, then part number, in lower case), then by the spelling;
 * `references` sorted; the observations of a field sorted by value, then source, then the rest of the observation (two records with the same spelling are ordered by their content too); the fields sorted by name;
 * two-space indentation, UTF-8 without a byte order mark, and one final line feed.
@@ -56,3 +58,21 @@ This is a stable form of this project, not the canonicalisation scheme of RFC 87
 
 A database larger than `max_database_bytes`, with more than `max_components` records, or with more than `max_observations` observations in one field is refused. A file that is not valid JSON of this shape (an object, with no field name written twice) is refused with a message. A key that is not in the table above is refused too, and the message names it, at every level (the database, a record, its origin and an observation): a mistyped `pending` must not make a record pass as complete, and nothing a person wrote is dropped on the way to the export.
 The files are read as written by a person too: `check` does not repair anything.
+
+## Links to the libraries
+
+The design tool indexes a folder of EAGLE and KiCad libraries with `phoenix libindex <folder> --out INDEX.json` (format `phoenix-libindex/1`). This program reads only that index, never the libraries:
+
+```
+eh3d-component-intelligence link parts.json Acme R10K footprint R0603.kicad_mod R0603 INDEX.json
+eh3d-component-intelligence check-links parts.json INDEX.json --lang es
+```
+
+| Code | Finding of `check-links` |
+|---|---|
+| `PHOENIX-CINT-008` | the item is not in the index |
+| `PHOENIX-CINT-009` | the content is not the one recorded, or no hash was recorded |
+| `PHOENIX-CINT-010` | the linked symbols have more pins than a linked footprint has pads (more pads than pins is not a finding) |
+| `PHOENIX-CINT-011` | the design tool reports findings about the drawing (a warning: it does not change the exit code) |
+
+The settings `max_index_bytes` and `max_links` bound the index read and the links of one record. `examples/libindex-small.json` is the output of `phoenix libindex` over two KiCad files written by hand.

@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-248-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine Liste von Teilen aus einer CSV-Datei in eine JSON-Datenbank importieren, die als Datei neben dem Projekt liegt (`import`, `check-csv`, `list`), und die finden, was an einer Datenbank falsch ist: doppelte Identitäten, Beobachtungen ohne Quelle, Quellen, die sich widersprechen, als geprüft markierte Einträge mit offenen Punkten und Einträge ohne erfasste Herkunft oder Lizenz; Daten ohne Lizenz exportieren sie nicht, und eine vorhandene Datei ersetzen sie nie ohne ausdrücklichen Befehl. Alles ist nur mit Daten getestet, die die eigenen Tests erzeugen, und mit den kleinen Dateien in `examples/`. Es fehlen: andere Importformate (nur das CSV aus `docs/CSV_FORMAT.md`), das Zusammenführen eines Imports mit einer bestehenden Datenbank und die Verbindung zu Symbolen und Footprints des Entwurfswerkzeugs. Eine Datenbank mit einem unbekannten Schlüssel wird abgelehnt, und ein als geprüft markierter Datensatz ohne jegliche Daten wird gemeldet und nicht exportiert. `import --merge` fügt einen Import einer vorhandenen Datenbank hinzu, ohne je einen geprüften Datensatz zu ändern.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die eine Liste von Teilen aus einer CSV-Datei in eine JSON-Datenbank importieren, die als Datei neben dem Projekt liegt (`import`, `check-csv`, `list`), und die finden, was an einer Datenbank falsch ist: doppelte Identitäten, Beobachtungen ohne Quelle, Quellen, die sich widersprechen, als geprüft markierte Einträge mit offenen Punkten und Einträge ohne erfasste Herkunft oder Lizenz; Daten ohne Lizenz exportieren sie nicht, und eine vorhandene Datei ersetzen sie nie ohne ausdrücklichen Befehl. Alles ist nur mit Daten getestet, die die eigenen Tests erzeugen, und mit den kleinen Dateien in `examples/`. Ein Datensatz kann über den Index, den `phoenix libindex` schreibt, auf Symbole und Footprints vorhandener EAGLE- und KiCad-Bibliotheken verweisen (`link`, `check-links`, in acht Sprachen): sie zeigen, was fehlt, was sich geändert hat und mehr Pins als Pads. Es fehlen: andere Importformate (nur das CSV aus `docs/CSV_FORMAT.md`) und die Prüfung, welcher Pin an welches Pad geht. Eine Datenbank mit einem unbekannten Schlüssel wird abgelehnt, und ein als geprüft markierter Datensatz ohne jegliche Daten wird gemeldet und nicht exportiert. `import --merge` fügt einen Import einer vorhandenen Datenbank hinzu, ohne je einen geprüften Datensatz zu ändern.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.9` |
 | Reifegrad | Gerüst |
-| Tests | 248 |
+| Tests | 258 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 3 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 245 Tests des Rust-Codes und die 3 der Basis führt die CI aus. Sie verwenden nur Daten, die die Tests selbst erzeugen, und die kleinen Dateien in `examples/`. Dazu gehört eine Simulation mit festem Seed für die Programme, die eine Teileliste exportieren, mit eingespeisten Fehlern und Wiederherstellung. |
+| Tests | 🟡 | Die 255 Tests des Rust-Codes und die 3 der Basis führt die CI aus. Sie verwenden nur Daten, die die Tests selbst erzeugen, und die kleinen Dateien in `examples/`. Dazu gehört eine Simulation mit festem Seed für die Programme, die eine Teileliste exportieren, mit eingespeisten Fehlern und Wiederherstellung. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: der Eintrag mit exakter Identität, die Herkunft jeder Beobachtung, Konflikte, Vertrauensstatus, Herkunft und Lizenz sowie der Import einer CSV-Teileliste in eine JSON-Datei. Nicht geschrieben: andere Importer, die Verbindung zu Symbolen und Footprints und die Datenblätter. |
-| Anforderungen | 🟠 | Von den 35 Anforderungen sind 28 umgesetzt, 6 im Prototyp und 1 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
+| Geplante Funktion | 🟠 | Geschrieben: der Eintrag mit exakter Identität, die Herkunft jeder Beobachtung, Konflikte, Vertrauensstatus, Herkunft und Lizenz der Import einer CSV-Teileliste in eine JSON-Datei und die Verknüpfungen zu den Symbolen und Footprints eines Bibliotheksindex. Nicht geschrieben: andere Importer, welcher Pin an welches Pad geht, und die Datenblätter. |
+| Anforderungen | 🟠 | Von den 40 Anforderungen sind 33 umgesetzt, 7 im Prototyp und 0 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine JSON-Datenbank von Bauteilen lesen, prüfen (`check`), ein Bauteil mit allen Beobachtungen anzeigen (`show`), die Bauteile auflisten (`list`) und nur dann exportieren, wenn jeder Eintrag die Lizenz seiner Daten vermerkt (`export`); außerdem lesen sie eine CSV-Teileliste in eine neue Datenbankdatei ein (`import`, mit `check-csv`, um nur die Datei zu prüfen) und ersetzen nie eine vorhandene Datei ohne ausdrücklichen Befehl. Eine Einstellung (`compare_values_numerically`, standardmäßig aus) sorgt dafür, dass zwei Quellen, die denselben Wert auf zwei Arten schrieben (`3.3 V`, `3,3 V`, `3300 mV`), nicht als Konflikt zählen. **Geplant:** andere Importer, die Verbindung zu Symbolen und Footprints des Entwurfswerkzeugs und eine Art Server-Aufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine JSON-Datenbank von Bauteilen lesen, prüfen (`check`), ein Bauteil mit allen Beobachtungen anzeigen (`show`), die Bauteile auflisten (`list`) und nur dann exportieren, wenn jeder Eintrag die Lizenz seiner Daten vermerkt (`export`); außerdem lesen sie eine CSV-Teileliste in eine neue Datenbankdatei ein (`import`, mit `check-csv`, um nur die Datei zu prüfen) und ersetzen nie eine vorhandene Datei ohne ausdrücklichen Befehl. Eine Einstellung (`compare_values_numerically`, standardmäßig aus) sorgt dafür, dass zwei Quellen, die denselben Wert auf zwei Arten schrieben (`3.3 V`, `3,3 V`, `3300 mV`), nicht als Konflikt zählen. Ein Datensatz lässt sich mit einem Symbol oder Footprint aus dem Bibliotheksindex des Entwurfswerkzeugs verknüpfen (`link`), und die Verknüpfungen werden gegen einen neueren Index geprüft (`check-links`). **Geplant:** andere Importer und eine Art Server-Aufgabe.
 
 ## 🧩 Rolle in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 245 Tests (`cargo test`), die Basis hat 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 255 Tests (`cargo test`), die Basis hat 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -117,7 +117,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 ├── AGENTS.md                                    Regeln für alle, die das Repository ändern
 ├── src/                                         die Bibliothek und die Befehlszeile
 ├── tests/                                       der Test, der das Anforderungsregister wahr hält
-├── examples/                                    kleine CSV-Dateien und eine Einstellungsdatei zum Ausprobieren der Befehle
+├── examples/                                    Beispiele: CSV, Einstellungen, Index
 ├── Cargo.toml Cargo.lock deny.toml              Rust-Paket und Richtlinie der Abhängigkeiten
 ├── rust-toolchain.toml                          die festgelegte Rust-Toolchain
 ├── tools/                                       die Repository-Prüfung, ihre Tests und die Bild-Werkzeuge
@@ -136,7 +136,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Bekannte Grenzen heute**
 
-* Früher Code: nur mit Daten der eigenen Tests und den kleinen Dateien in `examples/` getestet; als Importformat gibt es nur die CSV-Teileliste, ein Import lässt sich nicht mit einer bestehenden Datenbank zusammenführen, und es gibt keine Verbindung zum Entwurfswerkzeug.
+* Früher Code: nur mit Daten der eigenen Tests und den kleinen Dateien in `examples/` geprüft; das einzige Importformat ist die CSV-Teileliste, die Verknüpfungen zu Bibliotheken wurden nur mit einem Index aus zwei von Hand geschriebenen Dateien erprobt, und der Index sagt nicht, welcher Symbolpin an welches Pad geht.
 
 **Als Nächstes**
 

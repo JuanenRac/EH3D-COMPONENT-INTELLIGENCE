@@ -12,6 +12,7 @@ The technical database of the electronic components of a design, with the metada
 * Shows a record with the values and sources of every conflict, and lists the records.
 * Refuses to export data without a licence (a setting can switch the rule off) and never merges two records.
 * Imports a CSV list of parts (`CSV_FORMAT.md`) into a new database file: strict and bounded, every problem reported with a code `EH3D-CINT-NNN` and a line, nothing written when the file is bad, and an existing file replaced only with the explicit order.
+* Points a record to a symbol or a footprint of the `phoenix-libindex/1` index of the design tool (`link`) and says which links are gone, changed or have more pins than pads (`check-links`), in eight languages. No link is chosen or marked verified by the program.
 * Checks a CSV file without importing it (`check-csv`), and reads the files whatever their encoding marker and line endings.
 * Runs a seeded twin of the program that exports a list of parts, with seven kinds of damage injected into its file and a recovery that asks for the list again.
 
@@ -20,14 +21,14 @@ The technical database of the electronic components of a design, with the metada
 * No tool replaces a component without checking its pin-out, its package, its critical parameters and its operating conditions.
 * It redistributes no manufacturer data before the licence has been reviewed, and bundles no data sheets.
 * It makes no network access unless a task explicitly allows it, and it has no artificial intelligence in version 1.
-* It does not merge an import into a database that already exists, and it reads no format of another design program (see `NOT_YET.md`).
+* It reads no library of a design program itself, only the index of them, and no other parts format of another design program (see `NOT_YET.md`).
 * It does not claim that anything was proven with real data: the evidence of every capability is `simulator` or `host-test`.
 
 ## Where it sits
 
-* **It reads:** a database file (JSON), a CSV list of parts and a settings file (the size limits, the CSV separator, the licence of imported data and the export rule).
+* **It reads:** a database file (JSON), a CSV list of parts, an index of libraries and a settings file (the size limits, the CSV separator, the licence of imported data and the export rule).
 * **It writes:** the database that an import makes, through a temporary file and only into a new path unless `--overwrite` is given, or `--merge`, which only adds to it; it never writes to a database it only reads.
-* **It is read by:** nothing reads it yet: the design tool will read the database for symbols and footprints once the link is decided.
+* **It is read by:** nothing reads it yet.
 * **It depends on:** nothing of the suite at build time; the container and the diagnostics come from EH3D-COMMON.
 
 ## What it never decides

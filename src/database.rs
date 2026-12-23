@@ -85,6 +85,44 @@ pub enum Status {
     Verified,
 }
 
+/// Whether a link names a symbol or a footprint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum LinkKind {
+    /// A symbol of a schematic library.
+    Symbol,
+    /// A footprint of a board library.
+    Footprint,
+}
+
+impl LinkKind {
+    /// The word of the kind.
+    pub fn word(self) -> &'static str {
+        match self {
+            LinkKind::Symbol => "symbol",
+            LinkKind::Footprint => "footprint",
+        }
+    }
+}
+
+/// A symbol or a footprint of an existing library that a component uses (see `links`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Link {
+    /// Symbol or footprint.
+    pub kind: LinkKind,
+    /// The path of the library file, as the index of the libraries writes it.
+    pub library: String,
+    /// The name of the symbol or the footprint.
+    pub name: String,
+    /// The hash of its content when the link was made; empty when none was recorded.
+    #[serde(default)]
+    pub sha256: String,
+    /// A person compared it with the data sheet. No command sets it.
+    #[serde(default)]
+    pub verified: bool,
+}
+
 /// One component.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -108,6 +146,9 @@ pub struct Component {
     /// The reference designators of the design that use this part (`R1`, `C3`), kept in order and without repeats by the importer.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub references: Vec<String>,
+    /// The symbols and footprints of the libraries that the part uses.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<Link>,
     /// The observations of each field, by field name.
     #[serde(default, deserialize_with = "unique_map")]
     pub fields: BTreeMap<String, Vec<Observation>>,
@@ -225,6 +266,10 @@ impl Database {
         let mut sorted = self.clone();
         for c in &mut sorted.components {
             c.references.sort();
+            c.links.sort_by(|a, b| {
+                (a.kind, &a.library, &a.name, &a.sha256, a.verified)
+                    .cmp(&(b.kind, &b.library, &b.name, &b.sha256, b.verified))
+            });
             for list in c.fields.values_mut() {
                 // the rest of the observation breaks a tie, so that the order of the input never shows
                 list.sort_by(|a, b| {
@@ -335,6 +380,33 @@ impl Database {
                     blocked = true;
                 }
             }
+            let mut named = BTreeSet::new();
+            for link in &c.links {
+                if link.library.trim().is_empty() || link.name.trim().is_empty() {
+                    out.push(at(
+                        Code::BadRecord,
+                        Some("links"),
+                        "a link needs a library and a name".into(),
+                    ));
+                    blocked = true;
+                } else if !named.insert((link.kind, &link.library, &link.name)) {
+                    out.push(at(
+                        Code::BadRecord,
+                        Some("links"),
+                        format!(
+                            "the {} {} of {} is linked twice",
+                            link.kind.word(),
+                            link.name,
+                            link.library
+                        ),
+                    ));
+                    blocked = true;
+                }
+                // a symbol or a footprint that nobody compared with the data sheet is pending
+                if !link.verified {
+                    blocked = true;
+                }
+            }
             let no_data = c
                 .fields
                 .values()
@@ -350,7 +422,7 @@ impl Database {
                 out.push(at(
                     Code::VerifiedWithPending,
                     None,
-                    "marked verified while something is pending, in conflict, inferred or without a source".into(),
+                    "marked verified while something is pending, in conflict, inferred, without a source or with a link that is not verified".into(),
                 ));
             }
         }
@@ -416,6 +488,7 @@ mod tests {
             }),
             licence: Some("own notes".into()),
             references: vec![],
+            links: vec![],
             fields,
         }
     }
