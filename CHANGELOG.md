@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
 - **A component points to its symbols and footprints:** `link` records a symbol or a footprint of an existing EAGLE or KiCad library, named as in the `phoenix-libindex/1` index that `phoenix libindex` writes, with the hash of its content and never marked verified; `check-links` finds an item that is gone (`PHOENIX-CINT-008`) or changed (`009`), more pins than pads (`010`) and tells the findings of the design tool about the drawing (`011`, a warning). The sentences are in the eight languages (`--lang`). A verified record is never changed, a record marked verified with a link that is not is a finding, and a record without links is written as before. New settings `max_index_bytes` and `max_links`. Tried on an index of two files written by hand, never on a real collection; the index does not say which pin goes to which pad.
 
 ## [0.0.9] - Shared command kit, one lint block and refreshed documents
