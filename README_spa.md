@@ -93,7 +93,7 @@ El código tiene 255 pruebas (`cargo test`) y la base tiene 3 (`python -I -m uni
 
 ## 🏗️ Compilación y publicación
 
-La versión vive en el fichero `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-component-intelligence`; las versiones se publican en GitHub.
+La versión vive en el archivo `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-component-intelligence`; las versiones se publican en GitHub.
 
 ## 📂 Estructura del repositorio
 
