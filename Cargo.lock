@@ -100,7 +100,7 @@ dependencies = [
 
 [[package]]
 name = "eh3d-component-intelligence"
-version = "0.0.9"
+version = "0.1.0"
 dependencies = [
  "eh3d-cli-kit",
  "eh3d-i18n",
