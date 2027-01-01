@@ -9,7 +9,7 @@
 //!
 //! The reading is deliberately narrow: a number (with a point or one comma as the decimal sign), an optional space and a unit that is a known base unit with an
 //! optional SI prefix. Anything else is not read, and a value that is not read is only ever compared as text, so a doubtful value can show a conflict that is not
-//! one but never hides one that is. A comma that could be a thousands separator (`1,000`) is not read at all. The comparison allows only the error of the
+//! one but never hides one that is. A comma or a point that could be a thousands separator (`1,000`, `4.700`) is not read at all. The comparison allows only the error of the
 //! arithmetic (a relative `1e-9`), never a tolerance of the measurement: `3.3 V` and `3.30001 V` are different values.
 
 /// A number in the base unit, with the name of the unit (empty for a number without one).
@@ -80,16 +80,13 @@ fn number(text: &str) -> Option<f64> {
     if points > 1 || commas > 1 || (points == 1 && commas == 1) {
         return None;
     }
-    let mut written = text.to_string();
-    if commas == 1 {
-        let (before, after) = digits.split_once(',')?;
-        // `1,000` is a thousand in one country and one in another: it is not read (a number that starts with a zero, as `0,001`, is never grouped)
+    // `1,000` and `4.700` are thousands in one country and one and a bit in another: neither is read (a number that starts with a zero, as `0,001`, is never grouped)
+    if let Some((before, after)) = digits.split_once(['.', ',']) {
         if after.len() == 3 && (1..=3).contains(&before.len()) && !before.starts_with('0') {
             return None;
         }
-        written = written.replace(',', ".");
     }
-    let n: f64 = written.parse().ok()?;
+    let n: f64 = text.replace(',', ".").parse().ok()?;
     n.is_finite().then_some(n)
 }
 
@@ -213,6 +210,15 @@ mod tests {
         assert_eq!(q("1,5 V"), (1.5, "V"));
         assert_eq!(q("1,25 V"), (1.25, "V"));
         assert_eq!(q("0,001 V"), (0.001, "V"));
+    }
+
+    #[test]
+    fn a_point_that_may_be_a_thousands_separator_is_not_read() {
+        assert!(parse("4.700 ohm").is_none());
+        assert!(!same("4.700 ohm", "4.7 ohm"));
+        assert_eq!(distinct(&["4.700 ohm", "4.7 ohm"], true).len(), 2);
+        assert_eq!(q("0.001 V"), (0.001, "V"));
+        assert_eq!(q("1234.567 V"), (1234.567, "V"));
     }
 
     #[test]

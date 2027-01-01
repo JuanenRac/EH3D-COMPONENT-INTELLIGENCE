@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`import` does not write a database it could not read again (fix):** a large list replaced the file with one that every other command refused.
+- **A point that may separate thousands is not read as a decimal (fix):** `4.700 ohm` and `4.7 ohm` stay two values with the numeric comparison on.
+- `check-csv` of a file without data rows ends with code 2, as `import` does, and `show` says when the part is not in the database.
+
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
 
 ## [0.1.0] - Fixes and improvements

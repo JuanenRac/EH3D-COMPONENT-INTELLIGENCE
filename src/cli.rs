@@ -230,7 +230,16 @@ fn dispatch(
                     let _ = writeln!(out, "{text}");
                     Ok(0)
                 }
-                None => Ok(1),
+                None => {
+                    let _ = writeln!(
+                        err,
+                        "{}",
+                        one_line(&format!(
+                            "no component {manufacturer} {part} in the database"
+                        ))
+                    );
+                    Ok(1)
+                }
             }
         }
         ["export", _] => {
@@ -269,6 +278,11 @@ fn dispatch(
             Ok(0)
         }
         ["check-csv", _] => match read_csv(&args[1], &config, err).map_err(Some)? {
+            // the same answer as `import`, which writes nothing from such a file
+            Some(imported) if imported.rows == 0 => {
+                let _ = writeln!(err, "# the CSV has no data rows");
+                Ok(2)
+            }
             Some(imported) => {
                 let _ = writeln!(
                     out,
@@ -331,6 +345,8 @@ fn dispatch(
                 return Ok(2);
             }
             let text = imported.database.to_canonical_json().map_err(Some)?;
+            // what is written must be readable again under the same limits, before it replaces anything
+            Database::from_json(&text, &config).map_err(Some)?;
             if let Err(issue) = write_atomic(Path::new(&args[2]), &text, overwrite) {
                 let _ = writeln!(err, "{issue}");
                 return Ok(2);
@@ -679,6 +695,43 @@ Yageo RC0402FR-074K7L [draft] references: R1\n\
         assert_eq!(call(&["export", out_path]).0, 1);
         let (_, text, _) = call(&["list", out_path]);
         assert!(text.contains("Yageo RC0603FR-0710KL [draft] references: R1 R2\n"));
+    }
+
+    #[test]
+    fn an_import_that_could_not_be_read_again_writes_nothing() {
+        let work = tempfile::tempdir().unwrap();
+        let config = work.path().join("small.cfg");
+        fs::write(&config, "max_database_bytes = 10\n").unwrap();
+        let out_file = work.path().join("parts.json");
+        let small = example("parts-small.csv");
+        let args = [
+            "--config",
+            config.to_str().unwrap(),
+            "import",
+            &small,
+            out_file.to_str().unwrap(),
+        ];
+        assert_eq!(call(&args).0, 2);
+        assert!(!out_file.exists());
+    }
+
+    #[test]
+    fn a_csv_without_rows_and_a_part_that_is_not_there_are_said() {
+        let work = tempfile::tempdir().unwrap();
+        let csv = work.path().join("header.csv");
+        let small = fs::read_to_string(example("parts-small.csv")).unwrap();
+        fs::write(&csv, format!("{}\n", small.lines().next().unwrap())).unwrap();
+        assert_eq!(call(&["check-csv", csv.to_str().unwrap()]).0, 2);
+
+        let database = work.path().join("parts.json");
+        let database = database.to_str().unwrap();
+        assert_eq!(
+            call(&["import", &example("parts-small.csv"), database]).0,
+            0
+        );
+        let (code, out, err) = call(&["show", database, "Nobody", "NOPE-1"]);
+        assert_eq!((code, out.as_str()), (1, ""));
+        assert!(err.contains("Nobody NOPE-1"), "{err}");
     }
 
     #[test]
