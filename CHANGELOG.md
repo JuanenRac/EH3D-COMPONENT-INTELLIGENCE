@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.1] - Safer exports and imports
+
+**Export:** what tells about the design is left out unless asked for, and a record marked verified that something contradicts is refused.
+
+**Database:** its format is written in the file, two commands do not change it at once, and an import keeps where each value comes from.
+
 - **`export` leaves out what tells about the design (fix, changes what is written):** reference designators, links to libraries and names of imported files; `export_keeps_design = yes` keeps them. `export_unproven_as_draft = yes` sends a contradicted verified record as a draft instead of refusing.
 - **The database file says its format:** `"format": 1`. A file without it is still read; a newer number is named as newer. An earlier version of the program refuses a file that has the key.
 - **A cell with several references is several references (fix):** `C1,C2` was one reference called `C1,C2`, and a repeated `C1` was not seen.
