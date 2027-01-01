@@ -1439,7 +1439,10 @@ fn show_prints_the_component_as_json_and_exit_1_when_missing() {
     assert_eq!(code, 0);
     assert!(out.contains("\"part_number\": \"X1\""));
     let (code, out, err) = call(&["show", &f, "acme", "zzz"]);
-    assert_eq!((code, out.as_str(), err.as_str()), (1, "", ""));
+    assert_eq!(
+        (code, out.as_str(), err.as_str()),
+        (1, "", "no component acme zzz in the database\n")
+    );
 }
 
 #[test]
