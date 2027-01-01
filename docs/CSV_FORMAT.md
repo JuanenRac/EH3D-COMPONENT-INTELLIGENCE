@@ -29,7 +29,7 @@ Exactly these six columns, each once (a missing, repeated or unknown column is r
 
 | Column | Required value | What becomes of it |
 |---|---|---|
-| `reference` | yes | The reference designator (`R1`, `C3`). It is listed in the `references` of the component. Two lines must not use the same reference, whatever the letter case (`EH3D-CINT-111`). |
+| `reference` | yes | The reference designator (`R1`, `C3`); a quoted or differently separated cell may name several (`C1,C2`). Each is listed in the `references` of the component. Two lines must not use the same reference, whatever the letter case (`EH3D-CINT-111`). |
 | `manufacturer` | yes | Part of the identity of the component, as written on the data sheet. |
 | `mpn` | yes | The exact part number; the other part of the identity. |
 | `value` | no | An observation of the field `value` (`10 kΩ`). |
@@ -83,4 +83,4 @@ The findings of `check` on a database keep their own codes, `PHOENIX-CINT-001` t
 
 ## Not in this version
 
-Other formats (the files of other design programs, spreadsheets), more columns (quantity, description, alternatives), and merging an import into a database that already exists. See `NOT_YET.md`.
+Other formats (the files of other design programs, spreadsheets), and more columns (quantity, description, alternatives). See `NOT_YET.md`. An import can be added to a database that exists with `import --merge`.

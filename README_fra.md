@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturité | Échafaudage |
-| Tests | 263 |
+| Tests | 270 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,14 +52,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 3 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 263 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Elles incluent une simulation à graine fixe de les programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
+| Tests | 🟡 | Les 270 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Ils incluent une simulation à graine fixe des programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : la fiche à identité exacte, la provenance de chaque observation, les conflits, l'état de confiance, l'origine et la licence, l'import d'une liste de pièces CSV vers un fichier JSON et les liens avec les symboles et empreintes d'un index de bibliothèques. Non écrit : d'autres importeurs, quelle broche va à quelle pastille et les fiches techniques. |
 | Exigences | 🟠 | Sur les 40 exigences, 33 sont mises en œuvre, 7 sont au stade de prototype et 0 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une base JSON de composants, la contrôlent (`check`), affichent un composant avec toutes ses observations (`show`), listent les composants (`list`) et ne l'exportent que si chaque fiche note la licence de ses données (`export`) ; elles lisent aussi une liste de pièces CSV vers un nouveau fichier de base (`import`, avec `check-csv` pour ne contrôler que le fichier) et ne remplacent jamais un fichier existant sans ordre explicite. Un réglage (`compare_values_numerically`, désactivé par défaut) permet que deux sources qui ont écrit la même valeur de deux façons (`3.3 V`, `3,3 V`, `3300 mV`) ne comptent pas comme un conflit. Une fiche peut être liée à un symbole ou à une empreinte de l'index des bibliothèques de l'outil de conception (`link`) et les liens sont contrôlés avec un index plus récent (`check-links`). **Prévu :** d'autres importeurs et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent une base JSON de composants, la contrôlent (`check`), affichent un composant avec toutes ses observations (`show`), listent les composants (`list`) et ne l'exportent que si chaque fiche note la licence de ses données (`export`) ; elles lisent aussi une liste de pièces CSV vers un nouveau fichier de base (`import`, avec `check-csv` pour ne contrôler que le fichier) et ne remplacent jamais un fichier existant sans ordre explicite. Un réglage (`compare_values_numerically`, désactivé par défaut) permet que deux sources qui ont écrit la même valeur de deux façons (`3.3 V`, `3,3 V`, `3300 mV`) ne comptent pas comme un conflit. Une fiche peut être liée à un symbole ou à une empreinte de l'index des bibliothèques de l'outil de conception (`link`) et les liens sont contrôlés avec un index plus récent (`check-links`). **Prévu :** d'autres importeurs et un type de tâche du serveur. Un export laisse de côté les repères des composants, les liens vers les bibliothèques et les noms des fichiers importés, sauf si les réglages disent `export_keeps_design = yes`.
 
 ## 🧩 Rôle dans EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 263 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 270 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Ensuite**
 
-* Attendre l'acceptation des contrats dont dépend ce projet (voir `docs/DEPENDENCIES.md`), puis écrire la première version avec des tests et remplacer les lignes d'état par des résultats réels.
+* D'autres importateurs, quelle broche du symbole va sur quelle pastille et les fiches techniques (voir `docs/NOT_YET.md`), ainsi qu'un essai sur la liste de pièces d'un vrai projet.
 
 ## 🌍 Langues
 

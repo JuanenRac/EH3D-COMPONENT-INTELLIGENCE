@@ -40,10 +40,12 @@ pub enum Msg {
     Summary,
     /// Several records of one part.
     DuplicateRecord,
+    /// `show` of a part with several records.
+    ShowFirst,
 }
 
 /// Every sentence, in the order of the table.
-pub const ALL: [Msg; 14] = [
+pub const ALL: [Msg; 15] = [
     Msg::Missing,
     Msg::NoHash,
     Msg::Changed,
@@ -58,10 +60,11 @@ pub const ALL: [Msg; 14] = [
     Msg::Unchanged,
     Msg::Summary,
     Msg::DuplicateRecord,
+    Msg::ShowFirst,
 ];
 
 /// The table, one line of eight texts for each sentence of [`ALL`].
-pub const TABLE: [[&str; COUNT]; 14] = [
+pub const TABLE: [[&str; COUNT]; 15] = [
     [
         "the library index has no such item",
         "el índice de bibliotecas no tiene ese elemento",
@@ -201,6 +204,16 @@ pub const TABLE: [[&str; COUNT]; 14] = [
         "このメーカーと型番のレコードが複数あります。先に手作業でまとめてください",
         "有多条记录使用该制造商和型号：请先手工合并",
         "vários registos têm este fabricante e referência: junte-os primeiro à mão",
+    ],
+    [
+        "warning: {0} records have this manufacturer and part number, this is the first",
+        "aviso: {0} registros tienen ese fabricante y referencia, este es el primero",
+        "Warnung: {0} Datensätze haben diesen Hersteller und diese Teilenummer, dies ist der erste",
+        "attention : {0} fiches ont ce fabricant et cette référence, voici la première",
+        "avviso: {0} schede hanno questo produttore e codice, questa è la prima",
+        "警告: このメーカーと型番のレコードが {0} 件あります。これは最初のものです",
+        "警告：有 {0} 条记录使用该制造商和型号，这是第一条",
+        "aviso: {0} registos têm este fabricante e referência, este é o primeiro",
     ],
 ];
 

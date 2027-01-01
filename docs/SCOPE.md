@@ -10,7 +10,7 @@ The technical database of the electronic components of a design, with the metada
 
 * Reads a database (a JSON file, `DATABASE_FORMAT.md`) within a size limit and checks it: duplicate identities (manufacturer and part number, whatever the letter case), observations without a source, sources that disagree, records marked verified while something is pending or without any data, and a missing origin or licence. A key it does not know refuses the file.
 * Shows a record with the values and sources of every conflict, and lists the records.
-* Refuses to export data without a licence (a setting can switch the rule off) and never merges two records.
+* Refuses to export data without a licence (a setting can switch the rule off), leaves out of an export what tells about the design, and never merges two records on its own.
 * Imports a CSV list of parts (`CSV_FORMAT.md`) into a new database file: strict and bounded, every problem reported with a code `EH3D-CINT-NNN` and a line, nothing written when the file is bad, and an existing file replaced only with the explicit order.
 * Points a record to a symbol or a footprint of the `phoenix-libindex/1` index of the design tool (`link`) and says which links are gone, changed or have more pins than pads (`check-links`), in eight languages. No link is chosen or marked verified by the program.
 * Checks a CSV file without importing it (`check-csv`), and reads the files whatever their encoding marker and line endings.
@@ -29,7 +29,7 @@ The technical database of the electronic components of a design, with the metada
 * **It reads:** a database file (JSON), a CSV list of parts, an index of libraries and a settings file (the size limits, the CSV separator, the licence of imported data and the export rule).
 * **It writes:** the database that an import makes, through a temporary file and only into a new path unless `--overwrite` is given, or `--merge`, which only adds to it; it never writes to a database it only reads.
 * **It is read by:** nothing reads it yet.
-* **It depends on:** nothing of the suite at build time; the container and the diagnostics come from EH3D-COMMON.
+* **It depends on:** the crates `cli-kit`, `safepath` and `i18n` of EH3D-COMMON at build time.
 
 ## What it never decides
 

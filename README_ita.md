@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.1.0` |
 | Maturità | Impalcatura |
-| Test | 263 |
+| Test | 270 |
 | Stack tecnologico | Rust, Python 3.10+ |
 | Su hardware reale | Non ancora eseguito su hardware |
 
@@ -52,14 +52,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 3 test della base girano nella CI e passano. |
-| Test | 🟡 | I 263 test del codice Rust e i 3 della base sono eseguiti dalla CI. Usano solo dati prodotti dai test stessi e i piccoli file di `examples/`. Includono una simulazione a seme fisso di i programmi che esportano un elenco di componenti, con guasti iniettati e ripristino. |
+| Test | 🟡 | I 270 test del codice Rust e i 3 della base sono eseguiti dalla CI. Usano solo dati prodotti dai test stessi e i piccoli file di `examples/`. Includono una simulazione a seme fisso dei programmi che esportano un elenco di componenti, con guasti iniettati e ripristino. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: la scheda con identità esatta, la provenienza di ogni osservazione, i conflitti, lo stato di fiducia, l'origine e la licenza, l'importazione di un elenco di parti CSV in un file JSON e i collegamenti con simboli e impronte di un indice di librerie. Non scritto: altri importatori, quale pin va a quale piazzola e i datasheet. |
 | Requisiti | 🟠 | Dei 40 requisiti, 33 sono implementati, 7 a livello di prototipo e 0 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una base di dati JSON di componenti, la controllano (`check`), mostrano un componente con tutte le sue osservazioni (`show`), elencano i componenti (`list`) e la esportano solo se ogni scheda annota la licenza dei suoi dati (`export`); leggono anche un elenco di parti CSV in un nuovo file di base (`import`, con `check-csv` per controllare solo il file) e non sostituiscono mai un file esistente senza un ordine esplicito. Un'impostazione (`compare_values_numerically`, disattivata per impostazione predefinita) fa sì che due fonti che hanno scritto lo stesso valore in due modi (`3.3 V`, `3,3 V`, `3300 mV`) non contino come conflitto. Una scheda può essere collegata a un simbolo o a un'impronta dell'indice delle librerie dello strumento di progetto (`link`) e i collegamenti si controllano con un indice più recente (`check-links`). **Pianificato:** altri importatori e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono una base di dati JSON di componenti, la controllano (`check`), mostrano un componente con tutte le sue osservazioni (`show`), elencano i componenti (`list`) e la esportano solo se ogni scheda annota la licenza dei suoi dati (`export`); leggono anche un elenco di parti CSV in un nuovo file di base (`import`, con `check-csv` per controllare solo il file) e non sostituiscono mai un file esistente senza un ordine esplicito. Un'impostazione (`compare_values_numerically`, disattivata per impostazione predefinita) fa sì che due fonti che hanno scritto lo stesso valore in due modi (`3.3 V`, `3,3 V`, `3300 mV`) non contino come conflitto. Una scheda può essere collegata a un simbolo o a un'impronta dell'indice delle librerie dello strumento di progetto (`link`) e i collegamenti si controllano con un indice più recente (`check-links`). **Pianificato:** altri importatori e un tipo di attività del server. Un'esportazione tralascia i riferimenti dei componenti, i collegamenti alle librerie e i nomi dei file importati, salvo che le impostazioni dicano `export_keeps_design = yes`.
 
 ## 🧩 Ruolo in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 263 test (`cargo test`) e la base ne ha 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 270 test (`cargo test`) e la base ne ha 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Prossimi passi**
 
-* Attendere che i contratti da cui dipende questo progetto siano accettati (vedi `docs/DEPENDENCIES.md`), poi scrivere la prima versione con test e sostituire le righe di stato con risultati reali.
+* Altri importatori, quale pin del simbolo va su quale piazzola e i fogli tecnici (vedi `docs/NOT_YET.md`), e una prova sull'elenco componenti di un progetto reale.
 
 ## 🌍 Lingue
 

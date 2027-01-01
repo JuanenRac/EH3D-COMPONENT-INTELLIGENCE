@@ -25,6 +25,10 @@ pub struct Config {
     pub require_licence_for_export: bool,
     /// An observation that is only `inferred` can never make a record verified.
     pub inferred_blocks_verified: bool,
+    /// A record marked verified that something contradicts is exported as a draft instead of refusing the export.
+    pub export_unproven_as_draft: bool,
+    /// An export keeps the references, the links to libraries and the names of the imported files.
+    pub export_keeps_design: bool,
     /// Two observations whose values are the same number with the same unit (`3.3 V`, `3,3 V`, `3300 mV`) are not a conflict. Off: the text is compared as written.
     pub compare_values_numerically: bool,
     /// The most bytes a CSV file to import may have.
@@ -56,6 +60,8 @@ impl Default for Config {
             max_links: 32,
             require_licence_for_export: true,
             inferred_blocks_verified: true,
+            export_unproven_as_draft: false,
+            export_keeps_design: false,
             compare_values_numerically: false,
             csv_max_bytes: 16 * 1024 * 1024,
             csv_max_rows: 100_000,
@@ -123,6 +129,11 @@ inferred_blocks_verified = {}
 # Two values with a unit that are the same number (3.3 V, 3,3 V and 3300 mV) are not a conflict; off compares the text as it is written
 compare_values_numerically = {}
 
+# What an export does: send a verified record that something contradicts as a draft instead of refusing, and keep what tells about the
+# design (reference designators, links to libraries, names of imported files)
+export_unproven_as_draft = {}
+export_keeps_design = {}
+
 # Limits of a CSV file to import
 csv_max_bytes = {}
 csv_max_rows = {}
@@ -144,6 +155,8 @@ import_licence = {}
             d.require_licence_for_export,
             d.inferred_blocks_verified,
             d.compare_values_numerically,
+            d.export_unproven_as_draft,
+            d.export_keeps_design,
             d.csv_max_bytes,
             d.csv_max_rows,
             d.csv_max_columns,
@@ -199,6 +212,12 @@ import_licence = {}
                 }
                 "inferred_blocks_verified" => {
                     config.inferred_blocks_verified = flag(value).ok_or_else(bad)?
+                }
+                "export_unproven_as_draft" => {
+                    config.export_unproven_as_draft = flag(value).ok_or_else(bad)?
+                }
+                "export_keeps_design" => {
+                    config.export_keeps_design = flag(value).ok_or_else(bad)?
                 }
                 "compare_values_numerically" => {
                     config.compare_values_numerically = flag(value).ok_or_else(bad)?

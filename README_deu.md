@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Reifegrad | Gerüst |
-| Tests | 263 |
+| Tests | 270 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 3 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 263 Tests des Rust-Codes und die 3 der Basis führt die CI aus. Sie verwenden nur Daten, die die Tests selbst erzeugen, und die kleinen Dateien in `examples/`. Dazu gehört eine Simulation mit festem Seed für die Programme, die eine Teileliste exportieren, mit eingespeisten Fehlern und Wiederherstellung. |
+| Tests | 🟡 | Die 270 Tests des Rust-Codes und die 3 der Basis führt die CI aus. Sie verwenden nur Daten, die die Tests selbst erzeugen, und die kleinen Dateien in `examples/`. Dazu gehört eine Simulation mit festem Seed für die Programme, die eine Teileliste exportieren, mit eingespeisten Fehlern und Wiederherstellung. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: der Eintrag mit exakter Identität, die Herkunft jeder Beobachtung, Konflikte, Vertrauensstatus, Herkunft und Lizenz der Import einer CSV-Teileliste in eine JSON-Datei und die Verknüpfungen zu den Symbolen und Footprints eines Bibliotheksindex. Nicht geschrieben: andere Importer, welcher Pin an welches Pad geht, und die Datenblätter. |
+| Geplante Funktion | 🟠 | Geschrieben: der Eintrag mit exakter Identität, die Herkunft jeder Beobachtung, Konflikte, Vertrauensstatus, Herkunft und Lizenz, der Import einer CSV-Teileliste in eine JSON-Datei und die Verknüpfungen zu den Symbolen und Footprints eines Bibliotheksindex. Nicht geschrieben: andere Importer, welcher Pin an welches Pad geht, und die Datenblätter. |
 | Anforderungen | 🟠 | Von den 40 Anforderungen sind 33 umgesetzt, 7 im Prototyp und 0 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine JSON-Datenbank von Bauteilen lesen, prüfen (`check`), ein Bauteil mit allen Beobachtungen anzeigen (`show`), die Bauteile auflisten (`list`) und nur dann exportieren, wenn jeder Eintrag die Lizenz seiner Daten vermerkt (`export`); außerdem lesen sie eine CSV-Teileliste in eine neue Datenbankdatei ein (`import`, mit `check-csv`, um nur die Datei zu prüfen) und ersetzen nie eine vorhandene Datei ohne ausdrücklichen Befehl. Eine Einstellung (`compare_values_numerically`, standardmäßig aus) sorgt dafür, dass zwei Quellen, die denselben Wert auf zwei Arten schrieben (`3.3 V`, `3,3 V`, `3300 mV`), nicht als Konflikt zählen. Ein Datensatz lässt sich mit einem Symbol oder Footprint aus dem Bibliotheksindex des Entwurfswerkzeugs verknüpfen (`link`), und die Verknüpfungen werden gegen einen neueren Index geprüft (`check-links`). **Geplant:** andere Importer und eine Art Server-Aufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die eine JSON-Datenbank von Bauteilen lesen, prüfen (`check`), ein Bauteil mit allen Beobachtungen anzeigen (`show`), die Bauteile auflisten (`list`) und nur dann exportieren, wenn jeder Eintrag die Lizenz seiner Daten vermerkt (`export`); außerdem lesen sie eine CSV-Teileliste in eine neue Datenbankdatei ein (`import`, mit `check-csv`, um nur die Datei zu prüfen) und ersetzen nie eine vorhandene Datei ohne ausdrücklichen Befehl. Eine Einstellung (`compare_values_numerically`, standardmäßig aus) sorgt dafür, dass zwei Quellen, die denselben Wert auf zwei Arten schrieben (`3.3 V`, `3,3 V`, `3300 mV`), nicht als Konflikt zählen. Ein Datensatz lässt sich mit einem Symbol oder Footprint aus dem Bibliotheksindex des Entwurfswerkzeugs verknüpfen (`link`), und die Verknüpfungen werden gegen einen neueren Index geprüft (`check-links`). **Geplant:** andere Importer und eine Art Server-Aufgabe. Ein Export lässt die Bauteilbezeichner, die Verknüpfungen zu Bibliotheken und die Namen der importierten Dateien weg, außer die Einstellungen sagen `export_keeps_design = yes`.
 
 ## 🧩 Rolle in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 263 Tests (`cargo test`), die Basis hat 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 270 Tests (`cargo test`), die Basis hat 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Als Nächstes**
 
-* Warten, bis die Verträge, von denen dieses Projekt abhängt, akzeptiert sind (siehe `docs/DEPENDENCIES.md`), dann die erste Version mit Tests schreiben und die Statuszeilen durch echte Ergebnisse ersetzen.
+* Weitere Importer, welcher Symbolpin an welches Pad geht und die Datenblätter (siehe `docs/NOT_YET.md`) sowie ein Lauf mit der Teileliste eines echten Projekts.
 
 ## 🌍 Sprachen
 

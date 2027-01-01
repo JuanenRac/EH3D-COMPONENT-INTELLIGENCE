@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`export` leaves out what tells about the design (fix, changes what is written):** reference designators, links to libraries and names of imported files; `export_keeps_design = yes` keeps them. `export_unproven_as_draft = yes` sends a contradicted verified record as a draft instead of refusing.
+- **The database file says its format:** `"format": 1`. A file without it is still read; a newer number is named as newer. An earlier version of the program refuses a file that has the key.
+- **A cell with several references is several references (fix):** `C1,C2` was one reference called `C1,C2`, and a repeated `C1` was not seen.
+- **Two commands do not change one database at once (fix):** `import --merge` and `link` hold a lock file; a database that is a symbolic link stays a link.
+- The warning of `show` about a part with several records speaks the language of the system.
+- **A change of documents only runs the tests (fix),** and stale statements of the documents and of the translations are corrected; the example with semicolons no longer holds an impossible value.
+
 - **`export` no longer hands out a record marked verified that something contradicts (fix):** a conflict, a pending field, an inferred value, a missing source or an unverified link refuses the export; the other findings of `check` go to the error output.
 - `export <database.json> <file>` writes a new file itself, so that a shell redirection cannot damage characters such as the ohm sign.
 - **`import --merge` keeps where a value comes from (fix):** the same value from another method or source is added beside the one that was there.
