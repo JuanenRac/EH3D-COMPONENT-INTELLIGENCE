@@ -303,6 +303,7 @@ impl Database {
         let mut out = Vec::new();
         let mut seen = BTreeSet::new();
         for c in &self.components {
+            let mut spelled = BTreeSet::new();
             let at = |code, field: Option<&str>, message: String| Finding {
                 code,
                 manufacturer: c.manufacturer.clone(),
@@ -346,7 +347,30 @@ impl Database {
                 ));
             }
             let mut blocked = !c.pending.is_empty();
+            let no_data = c
+                .fields
+                .values()
+                .flatten()
+                .all(|o| o.value.trim().is_empty());
             for (name, observations) in &c.fields {
+                // two names for one field would keep their values from being compared
+                if !spelled.insert(name.trim().to_lowercase()) {
+                    out.push(at(
+                        Code::BadRecord,
+                        Some(name),
+                        "another field has the same name but for letter case or spaces".into(),
+                    ));
+                    blocked = true;
+                }
+                // a record that holds no data at all is told once, further down
+                if !no_data && observations.iter().any(|o| o.value.trim().is_empty()) {
+                    out.push(at(
+                        Code::BadRecord,
+                        Some(name),
+                        "an observation has no value".into(),
+                    ));
+                    blocked = true;
+                }
                 if name.trim().is_empty() || observations.is_empty() {
                     out.push(at(
                         Code::BadRecord,
@@ -407,11 +431,6 @@ impl Database {
                     blocked = true;
                 }
             }
-            let no_data = c
-                .fields
-                .values()
-                .flatten()
-                .all(|o| o.value.trim().is_empty());
             if c.status == Status::Verified && no_data {
                 out.push(at(
                     Code::VerifiedWithPending,
@@ -437,14 +456,15 @@ impl Database {
         out
     }
 
-    /// The database as JSON for redistribution. A record marked `verified` that holds no data refuses the whole export, and so does, with
-    /// `require_licence_for_export`, a record without a licence; the findings say which.
+    /// The database as JSON for redistribution. A record marked `verified` that something contradicts (no data, a pending field, a conflict, an
+    /// inferred value, no source, an unverified link) refuses the whole export, and so does, with `require_licence_for_export`, a record without a
+    /// licence; the findings say which.
     pub fn export(&self, config: &Config) -> Result<String, Vec<Finding>> {
         let refused: Vec<Finding> = self
             .check(config)
             .into_iter()
             .filter(|f| {
-                f.message == VERIFIED_WITHOUT_DATA
+                f.code == Code::VerifiedWithPending
                     || (config.require_licence_for_export && f.code == Code::NoLicence)
             })
             .collect();
@@ -614,6 +634,38 @@ mod tests {
         };
         let text = ok.export(&Config::default()).unwrap();
         assert_eq!(Database::from_json(&text, &Config::default()).unwrap(), ok);
+    }
+
+    #[test]
+    fn a_verified_record_in_conflict_is_not_exported() {
+        let mut c = component("X1");
+        c.status = Status::Verified;
+        c.fields
+            .get_mut("vcc_max")
+            .unwrap()
+            .push(obs("5.5 V", Method::Extracted, "other sheet"));
+        let refused = Database {
+            components: vec![c],
+        }
+        .export(&Config::default())
+        .unwrap_err();
+        assert_eq!(refused.len(), 1);
+        assert_eq!(refused[0].code, Code::VerifiedWithPending);
+    }
+
+    #[test]
+    fn an_empty_value_and_a_second_spelling_of_a_field_are_told() {
+        let mut c = component("X1");
+        c.fields.insert(
+            "VCC_Max".into(),
+            vec![obs("50 V", Method::Transcribed, "x")],
+        );
+        c.fields
+            .insert("case".into(), vec![obs(" ", Method::Transcribed, "x")]);
+        let db = Database {
+            components: vec![c],
+        };
+        assert_eq!(codes(&db), vec![Code::BadRecord, Code::BadRecord]);
     }
 
     #[test]

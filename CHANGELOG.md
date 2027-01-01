@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`export` no longer hands out a record marked verified that something contradicts (fix):** a conflict, a pending field, an inferred value, a missing source or an unverified link refuses the export; the other findings of `check` go to the error output.
+- `export <database.json> <file>` writes a new file itself, so that a shell redirection cannot damage characters such as the ohm sign.
+- **`import --merge` keeps where a value comes from (fix):** the same value from another method or source is added beside the one that was there.
+- `check` reports an observation without a value and two field names that differ only in letter case or spaces; `link` refuses a part that has two records, and `show` says when there are more.
+- A list of import problems cut at `csv_max_issues` is no longer presented as the total.
+
 - **`import` does not write a database it could not read again (fix):** a large list replaced the file with one that every other command refused.
 - **A point that may separate thousands is not read as a decimal (fix):** `4.700 ohm` and `4.7 ohm` stay two values with the numeric comparison on.
 - `check-csv` of a file without data rows ends with code 2, as `import` does, and `show` says when the part is not in the database.

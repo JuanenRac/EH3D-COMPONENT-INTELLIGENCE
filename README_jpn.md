@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.0` |
 | 成熟度 | 足場 |
-| テスト | 258 |
+| テスト | 263 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 3 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 258 件と基盤の 3 件のテストは CI が実行します。使うのはテスト自身が作ったデータと `examples/` の小さなファイルだけです。固定シードによる部品リストを出力するプログラムのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
+| テスト | 🟡 | Rust コードの 263 件と基盤の 3 件のテストは CI が実行します。使うのはテスト自身が作ったデータと `examples/` の小さなファイルだけです。固定シードによる部品リストを出力するプログラムのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
 | 計画中の機能 | 🟠 | 作成済み：正確な識別情報を持つ記録、各観測値の出どころ、矛盾、信頼状態、由来とライセンス、CSV の部品一覧から JSON ファイルへの取り込み、ライブラリ索引のシンボル・フットプリントへのリンク。未作成：他の取り込み、ピンとパッドの対応、データシート。 |
 | 要件 | 🟠 | 40 件の要件のうち、33 件は実装済み、7 件はプロトタイプ、0 件は計画段階です。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 258 件のテスト（`cargo test`）、基盤には 3 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 263 件のテスト（`cargo test`）、基盤には 3 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 

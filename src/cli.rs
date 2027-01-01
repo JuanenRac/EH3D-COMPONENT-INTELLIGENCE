@@ -30,7 +30,8 @@ eh3d-component-intelligence [--config FILE] <command>
   check <database.json>                    list what is wrong: missing sources, conflicts, pending fields, missing licences
   show <database.json> <manufacturer> <part>
                                            print one component with the observations of every field
-  export <database.json>                   print the database for redistribution; refused while a record has no licence
+  export <database.json> [<file>]          print the database for redistribution, or write it to a new file; refused while a record has no
+                                           licence or is marked verified while something contradicts it
   list <database.json>                     one line per component: manufacturer, part number, status, references
   check-csv <parts.csv>                    read a CSV list of parts and report every problem; writes nothing
   import <parts.csv> <database.json> [--overwrite | --merge]
@@ -134,11 +135,20 @@ fn run_unchecked(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i
     }
 }
 
-fn print_issues(issues: &[Issue], err: &mut dyn Write) {
+/// `most` is where the reader stops looking: a list that long is not a total.
+fn print_issues(issues: &[Issue], most: usize, err: &mut dyn Write) {
     for issue in issues {
         let _ = writeln!(err, "{}", one_line(&issue.to_string()));
     }
-    let _ = writeln!(err, "# {} problems, nothing was imported", issues.len());
+    let count = issues.len();
+    let _ = if count >= most {
+        writeln!(
+            err,
+            "# the first {count} problems, there may be more, nothing was imported"
+        )
+    } else {
+        writeln!(err, "# {count} problems, nothing was imported")
+    };
 }
 
 /// Read a CSV file and turn it into a database. A problem of the file is printed on `err` and gives `Ok(None)`; an unreadable file is an error.
@@ -156,7 +166,7 @@ fn read_csv(
                 0,
                 format!("the file is larger than {} bytes", config.csv_max_bytes),
             );
-            print_issues(&[issue], err);
+            print_issues(&[issue], usize::MAX, err);
             return Ok(None);
         }
         Err(other) => return Err(other),
@@ -168,7 +178,7 @@ fn read_csv(
     match import_csv(&bytes, &name, config) {
         Ok(imported) => Ok(Some(imported)),
         Err(issues) => {
-            print_issues(&issues, err);
+            print_issues(&issues, config.csv_max_issues, err);
             Ok(None)
         }
     }
@@ -225,6 +235,17 @@ fn dispatch(
             let db = load(&args[1])?;
             match db.find(manufacturer, part) {
                 Some(c) => {
+                    let same = db
+                        .components
+                        .iter()
+                        .filter(|o| o.identity() == c.identity())
+                        .count();
+                    if same > 1 {
+                        let _ = writeln!(
+                            err,
+                            "warning: {same} records have this manufacturer and part number, this is the first"
+                        );
+                    }
                     let text = serde_json::to_string_pretty(c)
                         .map_err(|e| Some(CintError::BadJson(e.to_string())))?;
                     let _ = writeln!(out, "{text}");
@@ -242,11 +263,24 @@ fn dispatch(
                 }
             }
         }
-        ["export", _] => {
+        ["export", _] | ["export", _, _] => {
             let db = load(&args[1])?;
             match db.export(&config) {
                 Ok(text) => {
-                    let _ = writeln!(out, "{text}");
+                    // what `check` would have said goes along, away from the data
+                    print_findings(&db.check(&config), err);
+                    match args.get(2) {
+                        // a file keeps its characters as they are, which a redirection of a shell may not
+                        Some(file) => {
+                            if let Err(issue) = write_atomic(Path::new(file), &text, false) {
+                                let _ = writeln!(err, "{issue}");
+                                return Ok(2);
+                            }
+                        }
+                        None => {
+                            let _ = writeln!(out, "{text}");
+                        }
+                    }
                     Ok(0)
                 }
                 Err(findings) => {
@@ -538,6 +572,19 @@ mod tests {
         assert_eq!(call(&["nothing", "x"]).0, 2);
         assert_eq!(call(&["check", "no-such-file.json"]).0, 2);
         assert_eq!(call(&["--config", "x"]).0, 2);
+    }
+
+    #[test]
+    fn export_writes_a_new_file_that_can_be_read_again() {
+        let work = tempfile::tempdir().unwrap();
+        let (good, copy) = (work.path().join("good.json"), work.path().join("copy.json"));
+        fs::write(&good, GOOD.replace("3.6 V", "10 k\u{3a9}")).unwrap();
+        let (good, copy) = (good.to_str().unwrap(), copy.to_str().unwrap());
+        assert_eq!(call(&["export", good, copy]).0, 0);
+        assert!(fs::read_to_string(copy).unwrap().contains("10 k\u{3a9}"));
+        assert_eq!(call(&["check", copy]).0, 0);
+        // an existing file is not replaced
+        assert_eq!(call(&["export", good, copy]).0, 2);
     }
 
     #[test]

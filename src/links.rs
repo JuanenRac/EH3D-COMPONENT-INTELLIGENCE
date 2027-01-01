@@ -242,6 +242,8 @@ pub enum Refusal {
     Ambiguous,
     /// The record already holds as many links as the settings allow.
     Full,
+    /// Several records have this manufacturer and part number, so none can be chosen.
+    Duplicate,
 }
 
 impl Refusal {
@@ -253,6 +255,7 @@ impl Refusal {
             Refusal::NotInIndex => Msg::Missing,
             Refusal::Ambiguous => Msg::Ambiguous,
             Refusal::Full => Msg::Full,
+            Refusal::Duplicate => Msg::DuplicateRecord,
         }
     }
 }
@@ -281,11 +284,11 @@ pub fn add_link(
         manufacturer.trim().to_lowercase(),
         part_number.trim().to_lowercase(),
     );
-    let c = db
-        .components
-        .iter_mut()
-        .find(|c| c.identity() == wanted)
-        .ok_or(Refusal::NoRecord)?;
+    let mut matches = db.components.iter_mut().filter(|c| c.identity() == wanted);
+    let c = matches.next().ok_or(Refusal::NoRecord)?;
+    if matches.next().is_some() {
+        return Err(Refusal::Duplicate);
+    }
     let items = index.find(target.kind, target.library, target.name);
     let first = items.first().ok_or(Refusal::NotInIndex)?;
     if items.iter().any(|i| i.hash != first.hash) {

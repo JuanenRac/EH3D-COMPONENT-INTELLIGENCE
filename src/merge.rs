@@ -60,10 +60,14 @@ fn with_additions(old: &Component, new: &Component) -> Component {
     }
     for (field, observations) in &new.fields {
         for o in observations {
-            let known = out
-                .fields
-                .get(field)
-                .is_some_and(|list| list.iter().any(|k| k.value.trim() == o.value.trim()));
+            // the same value from another method or source is another observation: where a value comes from is data too
+            let known = out.fields.get(field).is_some_and(|list| {
+                list.iter().any(|k| {
+                    k.value.trim() == o.value.trim()
+                        && k.method == o.method
+                        && k.source.trim() == o.source.trim()
+                })
+            });
             if !known {
                 out.fields.entry(field.clone()).or_default().push(o.clone());
             }
@@ -175,6 +179,20 @@ mod tests {
         let (again, second) = merge(&merged, &new, &config).unwrap();
         assert_eq!(again, merged);
         assert!(second.added.is_empty() && second.updated.is_empty());
+    }
+
+    #[test]
+    fn a_value_that_was_already_there_keeps_the_new_source_beside_it() {
+        let config = Config::default();
+        let mut base = database("R1,10k,0603,Acme,A1,\n", &config);
+        base.components[0].fields.get_mut("value").unwrap()[0].method =
+            crate::database::Method::Inferred;
+        let new = database("R1,10k,0603,Acme,A1,\n", &config);
+        let (merged, report) = merge(&base, &new, &config).unwrap();
+        let values = &merged.components[0].fields["value"];
+        assert_eq!(values.len(), 2);
+        assert_eq!(values[1].method, crate::database::Method::Transcribed);
+        assert_eq!(report.updated, vec!["Acme A1".to_string()]);
     }
 
     #[test]
