@@ -6,6 +6,7 @@ The database is **one JSON file kept next to the project** (for example `parts.j
 
 ```json
 {
+  "format": 1,
   "components": [
     {
       "manufacturer": "Yageo",
@@ -27,6 +28,7 @@ The database is **one JSON file kept next to the project** (for example `parts.j
 
 | Key | Meaning |
 |---|---|
+| `format` | The number of the format of the file, `1`. A file without it is read as format 1; a higher number is refused and named as newer. |
 | `manufacturer`, `part_number` | The identity. Two records with the same pair (letter case and surrounding spaces ignored) are a finding (`PHOENIX-CINT-001`). |
 | `status` | `draft` or `verified`. A person sets it; nothing here does. A `verified` record must hold at least one value: one without any data is a finding (`PHOENIX-CINT-004`) and refuses the export. |
 | `pending` | The fields still to review. A record with pending fields must not be `verified`. |
@@ -51,9 +53,10 @@ This is a stable form of this project, not the canonicalisation scheme of RFC 87
 
 * The file is written whole to a temporary file in the same folder, flushed to the disk and then put in place; a failure never leaves a half-written database, and the temporary file is removed.
 * `--merge` adds an import to an existing file: new parts, and new values and references on draft records. A value that is already there from another method or source is added beside it. A verified record is never changed, a record of another licence takes nothing and nothing is removed.
-* `export <database.json> [<file>]` prints the database, or writes it to a new file. It is refused while a record marked verified is contradicted by what it holds, or, unless the setting says otherwise, while a record has no licence.
+* `export <database.json> [<file>]` prints the database, or writes it to a new file. It is refused while a record marked verified is contradicted by what it holds, or, unless the setting says otherwise, while a record has no licence. With `export_unproven_as_draft = yes` such a verified record goes out as a draft instead. The references, the links and the names of imported files (replaced by `withheld`) are left out unless `export_keeps_design = yes`.
 * An existing file is **never** replaced without `--overwrite` or `--merge`; without it the command stops with `EH3D-CINT-112` and the file is untouched.
 * A folder that does not exist is not created (`EH3D-CINT-113`).
+* `--merge` and `link` hold `<database>.lock` while they work; a second command is refused, and a lock left by a program that was killed is removed by hand. A database that is a symbolic link stays a link.
 
 ## Reading
 

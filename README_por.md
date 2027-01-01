@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.1.0` |
 | Maturidade | Estrutura inicial |
-| Testes | 263 |
+| Testes | 270 |
 | Tecnologias | Rust, Python 3.10+ |
 | Em hardware real | Ainda não executado em hardware |
 
@@ -52,14 +52,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 3 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 263 testes do código Rust e os 3 da base são executados pelo CI. Usam apenas dados feitos pelos próprios testes e os ficheiros pequenos de `examples/`. Incluem uma simulação com semente fixa de os programas que exportam uma lista de peças, com falhas injetadas e recuperação. |
+| Testes | 🟡 | Os 270 testes do código Rust e os 3 da base são executados pela CI. Usam apenas dados feitos pelos próprios testes e os ficheiros pequenos de `examples/`. Incluem uma simulação com semente fixa dos programas que exportam uma lista de peças, com falhas injetadas e recuperação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: o registo com identidade exata, a proveniência de cada observação, os conflitos, o estado de confiança, a origem e a licença, a importação de uma lista de peças em CSV para um ficheiro JSON e as ligações aos símbolos e pegadas de um índice de bibliotecas. Por escrever: outros importadores, que pino vai para que pad e as folhas de dados. |
 | Requisitos | 🟠 | Dos 40 requisitos, 33 estão implementados, 7 em protótipo e 0 planeados; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma base de dados JSON de componentes, verificam-na (`check`), mostram um componente com todas as suas observações (`show`), listam os componentes (`list`) e só a exportam se cada registo anotar a licença dos seus dados (`export`); leem também uma lista de peças em CSV para um novo ficheiro de base (`import`, com `check-csv` para verificar apenas o ficheiro) e nunca substituem um ficheiro existente sem uma ordem explícita. Uma definição (`compare_values_numerically`, desligada por omissão) permite que duas fontes que escreveram o mesmo valor de duas formas (`3.3 V`, `3,3 V`, `3300 mV`) não contem como conflito. Um registo pode ser ligado a um símbolo ou a uma pegada do índice de bibliotecas da ferramenta de projeto (`link`) e as ligações são verificadas com um índice mais recente (`check-links`). **Planeado:** outros importadores e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem uma base de dados JSON de componentes, verificam-na (`check`), mostram um componente com todas as suas observações (`show`), listam os componentes (`list`) e só a exportam se cada registo anotar a licença dos seus dados (`export`); leem também uma lista de peças em CSV para um novo ficheiro de base (`import`, com `check-csv` para verificar apenas o ficheiro) e nunca substituem um ficheiro existente sem uma ordem explícita. Uma definição (`compare_values_numerically`, desligada por omissão) permite que duas fontes que escreveram o mesmo valor de duas formas (`3.3 V`, `3,3 V`, `3300 mV`) não contem como conflito. Um registo pode ser ligado a um símbolo ou a uma pegada do índice de bibliotecas da ferramenta de projeto (`link`) e as ligações são verificadas com um índice mais recente (`check-links`). **Planeado:** outros importadores e um tipo de tarefa do servidor. Uma exportação deixa de fora os designadores de referência, as ligações a bibliotecas e os nomes dos ficheiros importados, salvo se as definições disserem `export_keeps_design = yes`.
 
 ## 🧩 Papel no EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-O código tem 263 testes (`cargo test`) e a base tem 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
+O código tem 270 testes (`cargo test`) e a base tem 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
 
 ## 🏗️ Compilação e publicação
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **A seguir**
 
-* Esperar que os contratos de que este projeto depende sejam aceites (ver `docs/DEPENDENCIES.md`), escrever depois a primeira versão com testes e substituir as linhas de estado por resultados reais.
+* Outros importadores, que pino do símbolo vai para que pad e as folhas de dados (ver `docs/NOT_YET.md`), e um ensaio com a lista de peças de um projeto real.
 
 ## 🌍 Idiomas
 

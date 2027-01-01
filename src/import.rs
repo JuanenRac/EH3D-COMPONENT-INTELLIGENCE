@@ -115,7 +115,21 @@ pub fn import_csv(bytes: &[u8], source: &str, config: &Config) -> Result<Importe
                 ));
             }
         }
-        if !reference.is_empty() {
+        // a design tool groups equal parts into one cell (`C1,C2`): each is a reference of its own
+        let named: Vec<&str> = reference
+            .split(',')
+            .map(str::trim)
+            .filter(|r| !r.is_empty())
+            .collect();
+        if named.is_empty() && !reference.is_empty() {
+            complete = false;
+            issues.push(Issue::new(
+                ImportCode::EmptyRequired,
+                row.line,
+                "the column `reference` names nothing".to_string(),
+            ));
+        }
+        for &reference in &named {
             if let Some(first) = references.insert(reference.to_lowercase(), row.line) {
                 complete = false;
                 issues.push(Issue::new(
@@ -149,7 +163,9 @@ pub fn import_csv(bytes: &[u8], source: &str, config: &Config) -> Result<Importe
         if mpn < component.part_number.as_str() {
             component.part_number = mpn.to_string();
         }
-        component.references.push(reference.to_string());
+        component
+            .references
+            .extend(named.iter().map(|r| r.to_string()));
         for name in ["value", "package", "datasheet"] {
             let text = get(name);
             if text.is_empty() {
@@ -307,6 +323,16 @@ C1,\"100 nF, X7R\",0402,Murata,GRM155R71C104KA88D,\n";
                 (ImportCode::EmptyRequired, 5),
             ]
         );
+    }
+
+    #[test]
+    fn several_references_in_one_cell_are_several_references() {
+        let imported = run("\"C1, C2\",100n,0402,M,P,\n").unwrap();
+        assert_eq!(imported.database.components[0].references, vec!["C1", "C2"]);
+        let result = run("\"C1,C2\",100n,0402,M,P,\nc1,100n,0402,M,P,\n");
+        assert_eq!(codes(result), vec![(ImportCode::DuplicateReference, 3)]);
+        let result = run("\" , \",100n,0402,M,P,\n");
+        assert_eq!(codes(result), vec![(ImportCode::EmptyRequired, 2)]);
     }
 
     #[test]

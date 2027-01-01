@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturity | Scaffolding |
-| Tests | 263 |
+| Tests | 270 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 3 tests of the base run in CI and pass. |
-| Tests | 🟡 | 263 tests of the Rust code and the 3 of the base are run by the CI. They use only data made by the tests themselves and the small files of `examples/`. They include a seeded simulation of the programs that export a list of parts with injected faults and recovery. |
+| Tests | 🟡 | 270 tests of the Rust code and the 3 of the base are run by the CI. They use only data made by the tests themselves and the small files of `examples/`. They include a seeded simulation of the programs that export a list of parts with injected faults and recovery. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the record with exact identity, provenance of every observation, conflicts, confidence state, origin and licence, the import of a CSV list of parts into a JSON file, and the links to the symbols and footprints of a library index. Not written: other importers, which pin goes to which pad, and the data sheets. |
 | Requirements | 🟠 | Of the 40 requirements, 33 are implemented, 7 are at prototype and 0 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a JSON database of components, check it (`check`), print one component with all its observations (`show`), list the components (`list`) and export it only when every record records the licence of its data (`export`); they also read a CSV list of parts into a new database file (`import`, with `check-csv` to only check the file) and never replace an existing file without an explicit order. A setting (`compare_values_numerically`, off by default) lets two sources that wrote the same value in two ways (`3.3 V`, `3,3 V`, `3300 mV`) not count as a conflict. A record can be linked to a symbol or a footprint of the library index of the design tool (`link`) and the links checked against a newer index (`check-links`). **Planned:** other importers and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a JSON database of components, check it (`check`), print one component with all its observations (`show`), list the components (`list`) and export it only when every record records the licence of its data (`export`); they also read a CSV list of parts into a new database file (`import`, with `check-csv` to only check the file) and never replace an existing file without an explicit order. A setting (`compare_values_numerically`, off by default) lets two sources that wrote the same value in two ways (`3.3 V`, `3,3 V`, `3300 mV`) not count as a conflict. A record can be linked to a symbol or a footprint of the library index of the design tool (`link`) and the links checked against a newer index (`check-links`). **Planned:** other importers and a kind of server task. An export leaves out the reference designators, the links to libraries and the names of the imported files unless the settings say `export_keeps_design = yes`.
 
 ## 🧩 Role in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 263 tests (`cargo test`) and the base has 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 270 tests (`cargo test`) and the base has 3 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **Next**
 
-* Wait until the contracts this project depends on are accepted (see `docs/DEPENDENCIES.md`), then write the first version with tests and replace the status rows with real results.
+* Other importers, which symbol pin goes to which pad and the data sheets (see `docs/NOT_YET.md`), and a run on the parts list of a real project.
 
 ## 🌍 Languages
 

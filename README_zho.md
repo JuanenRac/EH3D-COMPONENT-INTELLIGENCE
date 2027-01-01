@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.0` |
 | 成熟度 | 脚手架 |
-| 测试 | 263 |
+| 测试 | 270 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 3 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 263 个测试和基础部分的 3 个测试由 CI 运行。它们只使用测试自己生成的数据和 `examples/` 中的小文件。其中包括对导出元件清单的程序的固定种子模拟，含注入故障与恢复。 |
+| 测试 | 🟡 | Rust 代码的 270 个测试和基础部分的 3 个测试由 CI 运行。它们只使用测试自己生成的数据和 `examples/` 中的小文件。其中包括对导出元件清单的程序的固定种子模拟，含注入故障与恢复。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
 | 计划的功能 | 🟠 | 已编写：具有准确身份的记录、每个观测值的来源、冲突、可信状态、来历和许可证，把 CSV 零件清单导入 JSON 文件，以及与库索引中符号和封装的链接。未编写：其他导入器、引脚与焊盘的对应以及数据手册。 |
 | 需求 | 🟠 | 在 40 项需求中，33 项已实现，7 项处于原型阶段，0 项仅为计划；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，读取元器件的 JSON 数据库、检查它（`check`）、显示一个元器件及其所有观测值（`show`）、列出元器件（`list`），并且只有在每条记录都注明数据许可证时才导出（`export`）；它们还把 CSV 零件清单读入新的数据库文件（`import`，只检查文件用 `check-csv`），没有明确指令绝不替换已有文件。 一个设置（`compare_values_numerically`，默认关闭）可让用两种写法写出同一数值的两个来源（`3.3 V`、`3,3 V`、`3300 mV`）不算作冲突。 记录可以链接到设计工具库索引中的符号或封装（`link`），并用更新的索引检查这些链接（`check-links`）。**计划中：** 其他导入器和一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，读取元器件的 JSON 数据库、检查它（`check`）、显示一个元器件及其所有观测值（`show`）、列出元器件（`list`），并且只有在每条记录都注明数据许可证时才导出（`export`）；它们还把 CSV 零件清单读入新的数据库文件（`import`，只检查文件用 `check-csv`），没有明确指令绝不替换已有文件。 一个设置（`compare_values_numerically`，默认关闭）可让用两种写法写出同一数值的两个来源（`3.3 V`、`3,3 V`、`3300 mV`）不算作冲突。 记录可以链接到设计工具库索引中的符号或封装（`link`），并用更新的索引检查这些链接（`check-links`）。**计划中：** 其他导入器和一种服务器任务。导出时不包含位号、到库的链接和所导入文件的名称，除非设置中写了 `export_keeps_design = yes`。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 263 个测试（`cargo test`），基础部分有 3 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 270 个测试（`cargo test`），基础部分有 3 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **下一步**
 
-* 等待本项目所依赖的契约被接受（见 `docs/DEPENDENCIES.md`），然后编写带测试的第一个版本，并用真实结果替换状态行。
+* 其他导入器、符号的哪个引脚对应哪个焊盘以及数据手册（见 `docs/NOT_YET.md`），并用真实项目的物料清单运行一次。
 
 ## 🌍 语言
 

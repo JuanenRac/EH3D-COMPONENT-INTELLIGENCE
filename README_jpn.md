@@ -16,9 +16,9 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
-  <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
+  <img src="https://img.shields.io/badge/Stack-Rust%20%2B%20Python-blue.svg" alt="Rust and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-270-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.0` |
 | 成熟度 | 足場 |
-| テスト | 263 |
+| テスト | 270 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 3 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 263 件と基盤の 3 件のテストは CI が実行します。使うのはテスト自身が作ったデータと `examples/` の小さなファイルだけです。固定シードによる部品リストを出力するプログラムのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
+| テスト | 🟡 | Rust コードの 270 件と基盤の 3 件のテストは CI が実行します。使うのはテスト自身が作ったデータと `examples/` の小さなファイルだけです。固定シードによる部品リストを出力するプログラムのシミュレーション（障害の注入と復旧を含む）も含まれます。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
 | 計画中の機能 | 🟠 | 作成済み：正確な識別情報を持つ記録、各観測値の出どころ、矛盾、信頼状態、由来とライセンス、CSV の部品一覧から JSON ファイルへの取り込み、ライブラリ索引のシンボル・フットプリントへのリンク。未作成：他の取り込み、ピンとパッドの対応、データシート。 |
 | 要件 | 🟠 | 40 件の要件のうち、33 件は実装済み、7 件はプロトタイプ、0 件は計画段階です。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
 
 ## 🎯 概要
 
-* **あるもの：** ウィンドウのないライブラリとコマンドラインで、部品の JSON データベースを読み、検査し（`check`）、1 つの部品をすべての観測値とともに表示し（`show`）、部品を一覧し（`list`）、すべての記録がデータのライセンスを記している場合だけ書き出します（`export`）。また CSV の部品一覧を新しいデータベースファイルに取り込み（`import`、ファイルの検査だけなら `check-csv`）、明示的な指示なしに既存のファイルを置き換えることはありません。 設定（`compare_values_numerically`、既定ではオフ）により、同じ値を 2 通りに書いた 2 つの情報源（`3.3 V`、`3,3 V`、`3300 mV`）を競合として数えないようにできます。 レコードは設計ツールのライブラリ索引にあるシンボルやフットプリントにリンクでき（`link`）、新しい索引に対してリンクを確認できます（`check-links`）。**計画中：** 他の取り込みと、サーバーのタスクの一種。
+* **あるもの：** ウィンドウのないライブラリとコマンドラインで、部品の JSON データベースを読み、検査し（`check`）、1 つの部品をすべての観測値とともに表示し（`show`）、部品を一覧し（`list`）、すべての記録がデータのライセンスを記している場合だけ書き出します（`export`）。また CSV の部品一覧を新しいデータベースファイルに取り込み（`import`、ファイルの検査だけなら `check-csv`）、明示的な指示なしに既存のファイルを置き換えることはありません。 設定（`compare_values_numerically`、既定ではオフ）により、同じ値を 2 通りに書いた 2 つの情報源（`3.3 V`、`3,3 V`、`3300 mV`）を競合として数えないようにできます。 レコードは設計ツールのライブラリ索引にあるシンボルやフットプリントにリンクでき（`link`）、新しい索引に対してリンクを確認できます（`check-links`）。**計画中：** 他の取り込みと、サーバーのタスクの一種。エクスポートは、設定に `export_keeps_design = yes` がない限り、部品番号記号、ライブラリへのリンク、インポートしたファイル名を含めません。
 
 ## 🧩 EH3D での役割
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 263 件のテスト（`cargo test`）、基盤には 3 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 270 件のテスト（`cargo test`）、基盤には 3 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 
@@ -140,7 +140,7 @@ EH3D-COMPONENT-INTELLIGENCE/
 
 **次のステップ**
 
-* このプロジェクトが依存する契約が承認されるのを待ち（`docs/DEPENDENCIES.md` を参照）、その後テスト付きで最初のバージョンを書き、状態の行を実際の結果に置き換えます。
+* 他のインポーター、シンボルのどのピンがどのパッドに対応するか、データシート（`docs/NOT_YET.md` を参照）、そして実際のプロジェクトの部品表での実行。
 
 ## 🌍 言語
 

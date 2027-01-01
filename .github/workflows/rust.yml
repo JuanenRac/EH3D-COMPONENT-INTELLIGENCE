@@ -1,14 +1,13 @@
 name: EH3D Rust CI
 
 on:
+  # the documents are read by the tests, so a change of documents alone runs them too
   push:
     branches: [main]
     paths-ignore:
-      - "**.md"
       - "images/**"
   pull_request:
     paths-ignore:
-      - "**.md"
       - "images/**"
   workflow_dispatch:
 

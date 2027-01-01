@@ -15,7 +15,7 @@ use crate::import::{import_csv, Imported};
 use crate::issue::{ImportCode, Issue};
 use crate::links::{add_link, check_links, LibraryIndex, Linked, Target};
 use crate::merge::merge;
-use crate::store::write_atomic;
+use crate::store::{lock_for_edit, write_atomic, EditLock};
 use crate::words::{say, Msg};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
@@ -31,7 +31,8 @@ eh3d-component-intelligence [--config FILE] <command>
   show <database.json> <manufacturer> <part>
                                            print one component with the observations of every field
   export <database.json> [<file>]          print the database for redistribution, or write it to a new file; refused while a record has no
-                                           licence or is marked verified while something contradicts it
+                                           licence or is marked verified while something contradicts it. References, links and names of imported files
+                                           are left out unless the settings say export_keeps_design = yes
   list <database.json>                     one line per component: manufacturer, part number, status, references
   check-csv <parts.csv>                    read a CSV list of parts and report every problem; writes nothing
   import <parts.csv> <database.json> [--overwrite | --merge]
@@ -184,6 +185,18 @@ fn read_csv(
     }
 }
 
+/// The right to change a database that is there, held while it is read and written; a refusal is printed and gives the exit code.
+fn hold(path: &str, err: &mut dyn Write) -> Result<Option<EditLock>, i32> {
+    let path = Path::new(path);
+    if !path.exists() {
+        return Ok(None);
+    }
+    lock_for_edit(path).map(Some).map_err(|issue| {
+        let _ = writeln!(err, "{issue}");
+        2
+    })
+}
+
 fn dispatch(
     args: &[String],
     out: &mut dyn Write,
@@ -243,7 +256,8 @@ fn dispatch(
                     if same > 1 {
                         let _ = writeln!(
                             err,
-                            "warning: {same} records have this manufacturer and part number, this is the first"
+                            "{}",
+                            say(Msg::ShowFirst, lang, &[same.to_string().as_str()])
                         );
                     }
                     let text = serde_json::to_string_pretty(c)
@@ -329,6 +343,10 @@ fn dispatch(
             None => Ok(2),
         },
         ["import", _, _, "--merge"] => {
+            let _held = match hold(&args[2], err) {
+                Ok(held) => held,
+                Err(code) => return Ok(code),
+            };
             let existing = load(&args[2])?;
             let Some(imported) = read_csv(&args[1], &config, err).map_err(Some)? else {
                 return Ok(2);
@@ -399,6 +417,10 @@ fn dispatch(
                 "symbol" => LinkKind::Symbol,
                 "footprint" => LinkKind::Footprint,
                 _ => return Err(None),
+            };
+            let _held = match hold(&args[1], err) {
+                Ok(held) => held,
+                Err(code) => return Ok(code),
             };
             let mut db = load(&args[1])?;
             let index = load_index(index, &config).map_err(Some)?;
@@ -585,6 +607,27 @@ mod tests {
         assert_eq!(call(&["check", copy]).0, 0);
         // an existing file is not replaced
         assert_eq!(call(&["export", good, copy]).0, 2);
+    }
+
+    #[test]
+    fn a_cut_list_of_problems_says_there_may_be_more() {
+        let work = tempfile::tempdir().unwrap();
+        let (csv, cfg) = (work.path().join("p.csv"), work.path().join("c.cfg"));
+        fs::write(
+            &csv,
+            "reference,value,package,manufacturer,mpn,datasheet\n,1,a,M,P,\n,1,a,M,P,\n,1,a,M,P,\n",
+        )
+        .unwrap();
+        fs::write(&cfg, "csv_max_issues = 2\n").unwrap();
+        let (csv, cfg) = (csv.to_str().unwrap(), cfg.to_str().unwrap());
+        let (code, _, err) = call(&["--config", cfg, "check-csv", csv]);
+        assert_eq!(code, 2);
+        assert!(
+            err.contains("the first 2 problems, there may be more"),
+            "{err}"
+        );
+        let (_, _, err) = call(&["check-csv", csv]);
+        assert!(err.contains("# 3 problems"), "{err}");
     }
 
     #[test]

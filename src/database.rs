@@ -216,12 +216,41 @@ pub struct Finding {
 const VERIFIED_WITHOUT_DATA: &str =
     "marked verified but the record holds no data: there is no value a person could have checked";
 
+/// The format of the database file this program writes and reads.
+pub const FORMAT: u32 = 1;
+
+/// What the word put in place of the name of a private file or library is.
+pub const WITHHELD: &str = "withheld";
+
 /// The database.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Database {
     /// The components.
     pub components: Vec<Component>,
+}
+
+/// The file as it is written: the number of its format first.
+#[derive(Serialize)]
+struct Written<'a> {
+    format: u32,
+    components: &'a [Component],
+}
+
+/// The file as it is read. A file written before the format had a number has none.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Read {
+    #[serde(default, rename = "format")]
+    _format: Option<u32>,
+    components: Vec<Component>,
+}
+
+/// Only the number of the format, whatever else the file holds: a newer file is named as newer, not as wrong.
+#[derive(Deserialize)]
+struct Probe {
+    #[serde(default)]
+    format: Option<serde_json::Value>,
 }
 
 impl Database {
@@ -238,8 +267,21 @@ impl Database {
         if !text.trim_start().starts_with('{') {
             return Err(CintError::BadJson("a JSON object was expected".into()));
         }
-        let db: Database =
+        if let Ok(Probe {
+            format: Some(found),
+        }) = serde_json::from_str::<Probe>(text)
+        {
+            if found.as_u64() != Some(u64::from(FORMAT)) {
+                return Err(CintError::BadJson(format!(
+                    "the database has format {found}; this program reads format {FORMAT}"
+                )));
+            }
+        }
+        let read: Read =
             serde_json::from_str(text).map_err(|e| CintError::BadJson(e.to_string()))?;
+        let db = Database {
+            components: read.components,
+        };
         if db.components.len() > config.max_components {
             return Err(CintError::TooLarge { what: "components" });
         }
@@ -257,7 +299,11 @@ impl Database {
 
     /// The database as JSON (the order of the components is kept; the fields are sorted by name).
     pub fn to_json(&self) -> Result<String, CintError> {
-        serde_json::to_string_pretty(self).map_err(|e| CintError::BadJson(e.to_string()))
+        serde_json::to_string_pretty(&Written {
+            format: FORMAT,
+            components: &self.components,
+        })
+        .map_err(|e| CintError::BadJson(e.to_string()))
     }
 
     /// The canonical form of the database for a file: components sorted by identity, references sorted, fields sorted by name, two-space
@@ -458,20 +504,61 @@ impl Database {
 
     /// The database as JSON for redistribution. A record marked `verified` that something contradicts (no data, a pending field, a conflict, an
     /// inferred value, no source, an unverified link) refuses the whole export, and so does, with `require_licence_for_export`, a record without a
-    /// licence; the findings say which.
+    /// licence; the findings say which. With `export_unproven_as_draft` such a verified record goes out as a draft instead. What tells about the
+    /// design (references, links, names of the imported files) is left out unless `export_keeps_design` asks for it.
     pub fn export(&self, config: &Config) -> Result<String, Vec<Finding>> {
-        let refused: Vec<Finding> = self
+        let (unproven, refused): (Vec<Finding>, Vec<Finding>) = self
             .check(config)
             .into_iter()
             .filter(|f| {
                 f.code == Code::VerifiedWithPending
                     || (config.require_licence_for_export && f.code == Code::NoLicence)
             })
-            .collect();
+            .partition(|f| config.export_unproven_as_draft && f.code == Code::VerifiedWithPending);
         if !refused.is_empty() {
             return Err(refused);
         }
-        self.to_json().map_err(|_| Vec::new())
+        let mut shared = self.clone();
+        for c in &mut shared.components {
+            if unproven
+                .iter()
+                .any(|f| f.manufacturer == c.manufacturer && f.part_number == c.part_number)
+            {
+                c.status = Status::Draft;
+            }
+        }
+        if !config.export_keeps_design {
+            shared.withhold_design();
+        }
+        shared.to_json().map_err(|_| Vec::new())
+    }
+
+    /// Takes out what belongs to the design and not to the parts: the references, the links to libraries and the names of imported files.
+    fn withhold_design(&mut self) {
+        let files: BTreeSet<String> = self
+            .components
+            .iter()
+            .filter_map(|c| c.origin.as_ref())
+            .filter(|o| o.kind == OriginKind::Import && !o.source.trim().is_empty())
+            .map(|o| o.source.clone())
+            .collect();
+        let private = |source: &str| {
+            files.contains(source) || source.trim().to_ascii_lowercase().ends_with(".csv")
+        };
+        for c in &mut self.components {
+            c.references.clear();
+            c.links.clear();
+            if let Some(o) = &mut c.origin {
+                if private(&o.source) {
+                    o.source = WITHHELD.into();
+                }
+            }
+            for o in c.fields.values_mut().flatten() {
+                if private(&o.source) {
+                    o.source = WITHHELD.into();
+                }
+            }
+        }
     }
 }
 
@@ -634,6 +721,65 @@ mod tests {
         };
         let text = ok.export(&Config::default()).unwrap();
         assert_eq!(Database::from_json(&text, &Config::default()).unwrap(), ok);
+    }
+
+    #[test]
+    fn an_export_leaves_out_what_tells_about_the_design_unless_it_is_asked_for() {
+        let mut c = component("X1");
+        c.references = vec!["R17".into()];
+        c.origin = Some(Origin {
+            kind: OriginKind::Import,
+            source: "secret-board.csv".into(),
+        });
+        c.fields.get_mut("vcc_max").unwrap()[0].source = "secret-board.csv".into();
+        let db = Database {
+            components: vec![c],
+        };
+        let text = db.export(&Config::default()).unwrap();
+        assert!(
+            !text.contains("R17") && !text.contains("secret-board"),
+            "{text}"
+        );
+        assert!(Database::from_json(&text, &Config::default())
+            .unwrap()
+            .check(&Config::default())
+            .is_empty());
+        let keep = Config {
+            export_keeps_design: true,
+            ..Config::default()
+        };
+        assert_eq!(db.export(&keep).unwrap(), db.to_json().unwrap());
+    }
+
+    #[test]
+    fn an_unproven_record_goes_out_as_a_draft_when_the_settings_say_so() {
+        let mut c = component("X1");
+        c.status = Status::Verified;
+        c.pending = vec!["footprint".into()];
+        let db = Database {
+            components: vec![c],
+        };
+        assert!(db.export(&Config::default()).is_err());
+        let relaxed = Config {
+            export_unproven_as_draft: true,
+            ..Config::default()
+        };
+        let out = Database::from_json(&db.export(&relaxed).unwrap(), &relaxed).unwrap();
+        assert_eq!(out.components[0].status, Status::Draft);
+    }
+
+    #[test]
+    fn the_file_says_its_format_and_a_newer_one_is_named_as_newer() {
+        let config = Config::default();
+        let text = Database::default().to_json().unwrap();
+        assert!(text.contains("\"format\": 1"), "{text}");
+        assert!(Database::from_json(r#"{"components":[]}"#, &config).is_ok());
+        match Database::from_json(r#"{"format":2,"components":[],"added_later":1}"#, &config) {
+            Err(CintError::BadJson(message)) => {
+                assert!(message.contains("has format 2"), "{message}")
+            }
+            other => panic!("{other:?}"),
+        }
     }
 
     #[test]

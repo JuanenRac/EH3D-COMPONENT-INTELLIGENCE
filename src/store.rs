@@ -12,7 +12,49 @@
 use crate::issue::{ImportCode, Issue};
 use std::fs;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+/// The file a symbolic link points to, so that a write changes that file and leaves the link; any other path as it is.
+fn target(path: &Path) -> PathBuf {
+    if fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        if let Ok(real) = fs::canonicalize(path) {
+            return real;
+        }
+    }
+    path.to_path_buf()
+}
+
+/// The right to change a database file: `<file>.lock` beside it, taken away when this is dropped.
+#[derive(Debug)]
+pub struct EditLock(PathBuf);
+
+impl Drop for EditLock {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
+/// Take the right to change `path` before reading it. Refused while another command holds it: two changes at once would lose one.
+pub fn lock_for_edit(path: &Path) -> Result<EditLock, Issue> {
+    let mut name = target(path).into_os_string();
+    name.push(".lock");
+    let name = PathBuf::from(name);
+    match fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&name)
+    {
+        Ok(_) => Ok(EditLock(name)),
+        Err(e) => Err(Issue::new(
+            ImportCode::WriteFailed,
+            0,
+            format!(
+                "nothing changed: {} cannot be made ({e}); another command is changing the file, and if none is running, remove that file",
+                name.display()
+            ),
+        )),
+    }
+}
 
 fn exists(path: &Path) -> Issue {
     Issue::new(
@@ -58,6 +100,12 @@ pub fn write_atomic(path: &Path, text: &str, overwrite: bool) -> Result<(), Issu
     if !overwrite && path.exists() {
         return Err(exists(path));
     }
+    let real = if overwrite {
+        target(path)
+    } else {
+        path.to_path_buf()
+    };
+    let path = real.as_path();
     let name = path
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
@@ -193,6 +241,34 @@ mod tests {
             assert!(e.to_string().contains("reserved"), "{e}");
         }
         assert!(names(work.path()).is_empty());
+    }
+
+    #[test]
+    fn a_file_that_is_being_changed_is_not_changed_by_a_second_command() {
+        let work = tempfile::tempdir().unwrap();
+        let path = work.path().join("parts.json");
+        let held = lock_for_edit(&path).unwrap();
+        let refused = lock_for_edit(&path).unwrap_err();
+        assert_eq!(refused.code, ImportCode::WriteFailed);
+        assert!(refused.to_string().contains(".lock"), "{refused}");
+        drop(held);
+        assert!(names(work.path()).is_empty());
+        drop(lock_for_edit(&path).unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symbolic_link_stays_a_link_and_its_file_changes() {
+        let work = tempfile::tempdir().unwrap();
+        let (real, link) = (work.path().join("real.json"), work.path().join("link.json"));
+        fs::write(&real, "one\n").unwrap();
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        write_atomic(&link, "two\n", true).unwrap();
+        assert!(fs::symlink_metadata(&link)
+            .unwrap()
+            .file_type()
+            .is_symlink());
+        assert_eq!(fs::read_to_string(&real).unwrap(), "two\n");
     }
 
     #[test]
