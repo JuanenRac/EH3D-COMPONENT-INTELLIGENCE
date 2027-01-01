@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-258-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-263-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturité | Échafaudage |
-| Tests | 258 |
+| Tests | 263 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,7 +52,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 3 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 258 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Elles incluent une simulation à graine fixe de les programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
+| Tests | 🟡 | Les 263 tests du code Rust et les 3 de la base sont exécutés par la CI. Ils n'utilisent que des données faites par les tests eux-mêmes et les petits fichiers de `examples/`. Elles incluent une simulation à graine fixe de les programmes qui exportent une liste de pièces, avec pannes injectées et reprise. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : la fiche à identité exacte, la provenance de chaque observation, les conflits, l'état de confiance, l'origine et la licence, l'import d'une liste de pièces CSV vers un fichier JSON et les liens avec les symboles et empreintes d'un index de bibliothèques. Non écrit : d'autres importeurs, quelle broche va à quelle pastille et les fiches techniques. |
 | Exigences | 🟠 | Sur les 40 exigences, 33 sont mises en œuvre, 7 sont au stade de prototype et 0 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 258 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 263 tests (`cargo test`) et la base en a 3 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 

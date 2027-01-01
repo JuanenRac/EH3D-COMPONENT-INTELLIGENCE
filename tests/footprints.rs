@@ -168,6 +168,25 @@ fn a_link_is_refused_without_changing_anything() {
 }
 
 #[test]
+fn a_part_with_two_records_takes_no_link() {
+    let mut db = database();
+    let second = db.components[0].clone();
+    db.components.push(second);
+    assert_eq!(
+        add_link(
+            &mut db,
+            "Acme",
+            "R10K",
+            SYMBOL,
+            &index(),
+            &Config::default()
+        ),
+        Err(Refusal::Duplicate)
+    );
+    assert!(db.components.iter().all(|c| c.links.is_empty()));
+}
+
+#[test]
 fn linking_again_updates_the_hash_and_takes_the_verification_away() {
     let config = Config::default();
     let mut db = linked();

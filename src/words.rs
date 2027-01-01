@@ -38,10 +38,12 @@ pub enum Msg {
     Unchanged,
     /// The count at the end of a check.
     Summary,
+    /// Several records of one part.
+    DuplicateRecord,
 }
 
 /// Every sentence, in the order of the table.
-pub const ALL: [Msg; 13] = [
+pub const ALL: [Msg; 14] = [
     Msg::Missing,
     Msg::NoHash,
     Msg::Changed,
@@ -55,10 +57,11 @@ pub const ALL: [Msg; 13] = [
     Msg::Updated,
     Msg::Unchanged,
     Msg::Summary,
+    Msg::DuplicateRecord,
 ];
 
 /// The table, one line of eight texts for each sentence of [`ALL`].
-pub const TABLE: [[&str; COUNT]; 13] = [
+pub const TABLE: [[&str; COUNT]; 14] = [
     [
         "the library index has no such item",
         "el índice de bibliotecas no tiene ese elemento",
@@ -188,6 +191,16 @@ pub const TABLE: [[&str; COUNT]; 13] = [
         "確認したリンク {0} 件、問題 {1} 件、警告 {2} 件",
         "已检查 {0} 个链接，{1} 个问题，{2} 个警告",
         "{0} ligações verificadas, {1} problemas, {2} avisos",
+    ],
+    [
+        "several records have this manufacturer and part number: join them by hand first",
+        "varios registros tienen ese fabricante y referencia: únalos antes a mano",
+        "mehrere Datensätze haben diesen Hersteller und diese Teilenummer: erst von Hand zusammenführen",
+        "plusieurs fiches ont ce fabricant et cette référence : réunissez-les d'abord à la main",
+        "più schede hanno questo produttore e codice: prima unirle a mano",
+        "このメーカーと型番のレコードが複数あります。先に手作業でまとめてください",
+        "有多条记录使用该制造商和型号：请先手工合并",
+        "vários registos têm este fabricante e referência: junte-os primeiro à mão",
     ],
 ];
 
